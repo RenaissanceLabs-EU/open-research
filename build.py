@@ -23,6 +23,14 @@ for stage, name, members in table('areas.tsv'):
     for identifier in members.split():
         assert identifier not in areas and paths[identifier].split()[0]==stage, identifier
         areas[identifier]=name
+lessons=[]
+for key,route,area,title,summary,evidence,method,metric,needs,*sources in table('operations.tsv'):
+    assert key not in paths and len(sources)%2==0
+    paths[key]=route
+    areas[key]=area
+    refs=';'.join('|'.join(sources[i:i+2]) for i in range(0,len(sources),2))
+    lessons.append([key,'Training practice',title,summary,evidence,method,metric,needs,refs])
+field=lessons+field
 assert set(areas)==set(paths)
 learn = 'https://learn.renaissancelabs.eu/'
 out = '''<!doctype html>
@@ -32,29 +40,30 @@ out = '''<!doctype html>
 <meta name="robots" content="noindex">
 <meta name="description" content="Research questions drawn from AI training runs, recipes and papers. Find a starting point, test an idea and share your results.">
 <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script></head>
+<script defer src="lessons.js"></script><script defer src="app.js"></script></head>
 <body><a class="skip" href="#catalog">Skip to questions</a>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
 <main>
-<section class="intro"><h1>Open Research</h1><p id="stats"></p><button id="toggle" aria-expanded="false" aria-controls="map">Explore training loop ↓</button></section>
-<section id="map" hidden><div class="wheel">
-<svg viewBox="-270 -270 540 540" aria-hidden="true"><g class="track"></g><g class="cursor"></g><g class="art"></g><g class="connections"></g></svg>
-<div class="centre"><span></span><strong></strong></div>
-</div><div class="lesson"><small>Training loop</small><h2></h2><p></p><button>Browse this stage ↓</button></div></section>
+<section class="intro"><h1>Open Research</h1><p id="stats"></p><button id="toggle" aria-expanded="true" aria-controls="map">Browse index</button></section>
 <section id="catalog" aria-label="Research questions">
 <div class="strip" aria-label="Training stages"></div>
 <div class="workspace">
-<aside><div class="tools">
+<aside><section id="map"><div class="wheel">
+<svg viewBox="-270 -270 540 540" aria-hidden="true"><g class="track"></g><g class="cursor"></g><g class="art"></g><g class="connections"></g></svg>
+<div class="centre"><span></span><strong></strong></div>
+</div><div class="lesson"><small>Training loop</small><h2></h2><p></p></div></section>
+<div class="tools">
 <input type="search" aria-label="Search all questions" placeholder="Search questions, papers, labs…">
 <div class="controls"><select id="area" aria-label="Research area"></select><select id="source" aria-label="Collection"><option value="">All sources</option><option value="field">Across the field</option><option value="lab">From the lab</option></select></div>
 <div class="counts"><span role="status"></span><button id="reset">Reset</button></div></div>
 <div class="results"></div>
-<div class="pages"><button id="previous" aria-label="Previous page">←</button><span></span><button id="next" aria-label="Next page">→</button></div></aside>
-<article id="reader" tabindex="-1" aria-label="Selected question"></article>
+<div class="pages"><button id="previous" aria-label="Previous page">←</button><label>Page <input id="pageNumber" type="number" min="1" aria-label="Page number"> <span></span></label><button id="next" aria-label="Next page">→</button></div></aside>
+<div class="lessonPane"><div class="navigation"><button id="prior" aria-label="Previous question">←</button><select id="jump" aria-label="Choose a question"></select><button id="advance" aria-label="Next question">→</button></div><article id="reader" tabindex="-1" aria-label="Selected question"></article></div>
 </div></section>
 <noscript>Enable JavaScript to browse the interactive research catalogue or <a href="questions.json">download the research questions</a>.</noscript>'''
 comparisons={key:values for key,*values in table('comparisons.tsv')}
+trials={key:values for key,*values in table('trials.tsv')}
 ids=set()
 records=[]
 all_rows = sorted(field+rows, key=lambda row: list(stages).index(paths[row[0]].split()[0]))
@@ -84,8 +93,33 @@ for pos,row in enumerate(all_rows):
     ids.add(slug)
     route=paths[slug].split()
     assert len(set(route))==len(route) and set(route)<=stages.keys()
+    title={
+        "checkpoints":"Does the lowest validation loss give the best model?",
+        "grammar":"Do small benchmark gains hold up on new examples?",
+        "facts":"Does factual recall survive paraphrasing?",
+        "clarity":"Can a rewrite simplify text without changing its meaning?",
+        "deadlines":"Do formatting changes alter model decisions?",
+        "tool-switch":"When should a model delegate a task to a tool?",
+        "length-transfer":"Does long-context training transfer between domains?",
+        "tags":"Can we recover missing labels in a large dataset?",
+        "teacher-style":"What unintended habits can a student learn from a teacher?",
+        "compute":"How should I trade model size against training time?",
+        "paired-ratio":"Should I label more examples or improve existing labels?",
+        "filter-dialects":"Which groups lose useful data when I filter a corpus?",
+        "forget-window":"How often must training revisit a fact to retain it?",
+        "clip-trigger":"Which signals warn that training is about to become unstable?",
+        "reward-drift":"When should I refresh my reward model?",
+        "code-tests":"How can I tell if a passing test actually proves a fix?",
+        "release-gate":"When should a regression block a model release?"
+    }.get(slug,title)
     records.append(dict(id=slug,area=areas[slug],collection=collection,topic=kind,question=unescape(title), stages=route, evidence=unescape(evidence),experiment=unescape(test),measurement=unescape(measure),requirements=unescape(needs),sources=[dict(label=unescape(a),url=unescape(b)) for b,a in re.findall(r'<a href="([^"]+)">([^<]+) ↗</a>',sources)]))
     records[-1].update(summary=row[3] if collection=='field' else '',comparison=comparisons[slug])
+    if slug in trials:
+        trial=trials[slug]
+        assert len(trial)==5 and all(len(pair.split(','))==2 and all(0<=float(v)<=100 for v in pair.split(',')) for pair in trial[3].split()),slug
+        assert len(trial[3].split())==len(comparisons[slug])-1,slug
+        records[-1]['trial']=trial
+assert set(trials)<=ids
 assert set(comparisons)==ids
 out+='''
 <section id="share"><h2>Share a result</h2><p>Tell us which question you investigated. Include the model revision, data, settings and scores for both the baseline and your experiment. Link to code or a public run card so another lab can repeat it. A result that shows no improvement is useful too.</p>
@@ -96,7 +130,7 @@ assert set(paths)==ids
 assert len({r['question'] for r in records}) == len(records)
 assert all(r['sources'] and r['question'].endswith('?') for r in records)
 assert set(r['stages'][0] for r in records) == set(stages)
-out=out.replace('<script defer', '<script id="stages" type="application/json">'+json.dumps(stages)+'</script><script defer')
+out=out.replace('<script defer', '<script id="stages" type="application/json">'+json.dumps(stages)+'</script><script defer',1)
 (root/'index.html').write_text(out)
 (root/'questions.json').write_text(json.dumps(dict(stages=stages,questions=records),indent=2,ensure_ascii=False)+'\n')
 

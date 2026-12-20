@@ -8,9 +8,11 @@ The preview uses GitHub Pages from the root of main. It has no custom domain.
 
 ## Training loop
 
-The training stages filter an inline reader. The optional wheel illustrates the stages. A question hash opens the corresponding brief. Stage, area and source filters, searches and two-stage URLs are shareable.
+The training stages filter an inline reader. The wheel selects a stage alongside an interactive lesson. Browse index switches to search while keeping the current lesson open. A question hash opens the corresponding brief. Stage, area and source filters, searches and two-stage URLs are shareable.
 
-Edit `comparisons.tsv` for the comparison arms and metric of each experiment. Custom illustrations in `app.js` use example inputs and budgets. They do not predict model performance.
+Edit `comparisons.tsv` for the comparison arms and metric of each experiment. Add operational lessons in `operations.tsv` with an ID, stage keys, area, question, motivation, evidence, experiment, measure, requirements and one or more pairs of source labels and links or arXiv IDs.
+
+Custom illustrations in `app.js` and `lessons.js` use example inputs and budgets. For an editable comparison use `trials.tsv` with an ID, two slice names, a percentage metric, space-separated pairs of rates (one comma-separated pair per comparison arm), and an interpretation prompt. The numbers are simulated. They do not predict model performance.
 
 The browser loads `catalog.json` for search, renders up to 20 results at once and retrieves full briefs in batches of 40 from `briefs/`. It caches six batches. The search index still grows with the number of questions. The full machine-readable export remains available in `questions.json`.
 

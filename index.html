@@ -5,26 +5,26 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Research questions drawn from AI training runs, recipes and papers. Find a starting point, test an idea and share your results.">
 <link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
-<script id="stages" type="application/json">{"data": ["Data", "Which examples should we collect, repeat or leave out?"], "tokens": ["Tokenization", "How does breaking text into tokens change what fits in a model\u2019s context?"], "arch": ["Architecture", "Which parts of a model should store facts, route work or attend to distant evidence?"], "base": ["Pre-training", "How should a lab divide compute between model size, fresh text and repeated examples?"], "mid": ["Mid-training", "Which capabilities should we strengthen before instruction tuning?"], "sft": ["Supervised tuning", "What changes when we teach a base model by example?"], "align": ["Preferences", "Which answers should the model learn to prefer, and whose judgments count?"], "rl": ["Reinforcement learning", "Which rewards teach a policy to solve unfamiliar tasks?"], "inference": ["Inference", "How do prompts, retrieval and extra computation change an answer at run time?"], "eval": ["Evaluation", "How can we tell a genuine improvement from a change in scoring?"]}</script><script defer src="app.js"></script></head>
+<script id="stages" type="application/json">{"data": ["Data", "Which examples should we collect, repeat or leave out?"], "tokens": ["Tokenization", "How does breaking text into tokens change what fits in a model\u2019s context?"], "arch": ["Architecture", "Which parts of a model should store facts, route work or attend to distant evidence?"], "base": ["Pre-training", "How should a lab divide compute between model size, fresh text and repeated examples?"], "mid": ["Mid-training", "Which capabilities should we strengthen before instruction tuning?"], "sft": ["Supervised tuning", "What changes when we teach a base model by example?"], "align": ["Preferences", "Which answers should the model learn to prefer, and whose judgments count?"], "rl": ["Reinforcement learning", "Which rewards teach a policy to solve unfamiliar tasks?"], "inference": ["Inference", "How do prompts, retrieval and extra computation change an answer at run time?"], "eval": ["Evaluation", "How can we tell a genuine improvement from a change in scoring?"]}</script><script defer src="lessons.js"></script><script defer src="app.js"></script></head>
 <body><a class="skip" href="#catalog">Skip to questions</a>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
 <main>
-<section class="intro"><h1>Open Research</h1><p id="stats"></p><button id="toggle" aria-expanded="false" aria-controls="map">Explore training loop ↓</button></section>
-<section id="map" hidden><div class="wheel">
-<svg viewBox="-270 -270 540 540" aria-hidden="true"><g class="track"></g><g class="cursor"></g><g class="art"></g><g class="connections"></g></svg>
-<div class="centre"><span></span><strong></strong></div>
-</div><div class="lesson"><small>Training loop</small><h2></h2><p></p><button>Browse this stage ↓</button></div></section>
+<section class="intro"><h1>Open Research</h1><p id="stats"></p><button id="toggle" aria-expanded="true" aria-controls="map">Browse index</button></section>
 <section id="catalog" aria-label="Research questions">
 <div class="strip" aria-label="Training stages"></div>
 <div class="workspace">
-<aside><div class="tools">
+<aside><section id="map"><div class="wheel">
+<svg viewBox="-270 -270 540 540" aria-hidden="true"><g class="track"></g><g class="cursor"></g><g class="art"></g><g class="connections"></g></svg>
+<div class="centre"><span></span><strong></strong></div>
+</div><div class="lesson"><small>Training loop</small><h2></h2><p></p></div></section>
+<div class="tools">
 <input type="search" aria-label="Search all questions" placeholder="Search questions, papers, labs…">
 <div class="controls"><select id="area" aria-label="Research area"></select><select id="source" aria-label="Collection"><option value="">All sources</option><option value="field">Across the field</option><option value="lab">From the lab</option></select></div>
 <div class="counts"><span role="status"></span><button id="reset">Reset</button></div></div>
 <div class="results"></div>
-<div class="pages"><button id="previous" aria-label="Previous page">←</button><span></span><button id="next" aria-label="Next page">→</button></div></aside>
-<article id="reader" tabindex="-1" aria-label="Selected question"></article>
+<div class="pages"><button id="previous" aria-label="Previous page">←</button><label>Page <input id="pageNumber" type="number" min="1" aria-label="Page number"> <span></span></label><button id="next" aria-label="Next page">→</button></div></aside>
+<div class="lessonPane"><div class="navigation"><button id="prior" aria-label="Previous question">←</button><select id="jump" aria-label="Choose a question"></select><button id="advance" aria-label="Next question">→</button></div><article id="reader" tabindex="-1" aria-label="Selected question"></article></div>
 </div></section>
 <noscript>Enable JavaScript to browse the interactive research catalogue or <a href="questions.json">download the research questions</a>.</noscript>
 <section id="share"><h2>Share a result</h2><p>Tell us which question you investigated. Include the model revision, data, settings and scores for both the baseline and your experiment. Link to code or a public run card so another lab can repeat it. A result that shows no improvement is useful too.</p>

@@ -62,7 +62,7 @@ const nodes=keys.map((k,i)=>{
   b.onkeydown=e=>{
     if(!['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(e.key))return
     e.preventDefault()
-    go(i+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1))
+    go((i+(['ArrowLeft','ArrowUp'].includes(e.key)?9:1))%10)
     nodes[index].focus()
   }
   return b
@@ -155,19 +155,54 @@ const stageButtons=['',...keys].map((k,i)=>{
   return b
 })
 function go(i){
+  if(!$('#map').hidden)search.value=source.value=''
+
   route=i<0?[]:[keys[i]]
   if(i>=0)render(i)
   if(!$('#map').hidden&&compact.matches)$('#map').scrollIntoView({block:'nearest'})
   area.value=''
   refresh('',true)
 }
-$('#toggle').onclick=()=>{
-  const map=$('#map')
-  map.hidden=!map.hidden
-  $('#toggle').textContent=map.hidden?'Explore training loop ↓':'Hide training loop ↑'
-  $('#toggle').setAttribute('aria-expanded',!map.hidden)
+function browse(open){
+  document.body.classList.toggle('indexMode',open)
+  $('#map').hidden=open
+  $('#toggle').textContent=open?'Training loop':'Browse index'
+  $('#toggle').setAttribute('aria-expanded',!open)
+  if(open){
+    list()
+    search.focus({preventScroll:true})
+    $('.strip [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+  }
 }
-$('.lesson button').onclick=()=>{$('#toggle').click();$('#catalog').scrollIntoView()}
+$('#toggle').onclick=()=>{
+  if(!results.length&&rows.length)reset()
+  browse(!$('#map').hidden)
+}
+function move(n){
+  if(!results[n])return
+  selected=results[n].id
+  page=Math.floor(n/pageSize)
+  list()
+  read(results[n])
+  save()
+}
+function navigate(q){
+  const n=results.indexOf(q), jump=$('#jump')
+  $('.navigation').hidden=false
+  $('#prior').disabled=n===0
+  $('#advance').disabled=n===results.length-1
+  $('#prior').onclick=()=>move(n-1)
+  $('#advance').onclick=()=>move(n+1)
+  jump.replaceChildren()
+  const offset=Math.floor(n/pageSize)*pageSize
+  results.slice(offset,offset+pageSize).forEach((item,i)=>{
+    const pos=offset+i
+    jump.add(new Option((pos+1)+' / '+results.length+'   ·   '+item.question,pos,false,pos===n))
+  })
+  jump.onchange=()=>move(+jump.value)
+  if(keys[index]!==primary(q))render(keys.indexOf(primary(q)))
+  $('.lesson small').textContent=rows.filter(r=>primary(r)===primary(q)).length+' questions in this stage'
+}
 function save(replace=false){
   const u=new URL(location.pathname,location.origin)
   for(const [k,v] of Object.entries({stage:route.join(','),area:area.value,source:source.value,q:search.value}))if(v)u.searchParams.set(k,v)
@@ -183,6 +218,7 @@ function restore(){
   const target=rows.find(q=>q.id===id)
   render(keys.indexOf(route[0]||target?.stages[0]||keys[0]))
   updateAreas(url.searchParams.get('area'))
+  if(search.value||area.value||source.value)browse(true)
   refresh(id,false)
   if(target&&selected!==id){route=[];search.value=source.value=area.value='';refresh(id,false)}
   if(target&&compact.matches)reader.scrollIntoView({behavior:'instant'})
@@ -207,11 +243,13 @@ function refresh(id,push){
   list()
   if(selected)read(results[idx])
   else{
+    $('.navigation').hidden=true
     revision++
     reader.replaceChildren()
     html(reader,'h2','','No matching questions')
     html(reader,'button','reset','Clear all filters').onclick=reset
   }
+  if(!selected&&!$('#map').hidden)browse(true)
   if(push)save(push==='replace')
 }
 function list(){
@@ -234,7 +272,10 @@ function list(){
   const current=box.querySelector('[aria-current=true]')
   if(current&&current.offsetTop-box.offsetTop+current.offsetHeight>box.clientHeight)box.scrollTop=current.offsetTop-box.offsetTop-20
   $('.pages').hidden=results.length<=pageSize
-  $('.pages span').textContent='Page '+(page+1)+' of '+Math.ceil(results.length/pageSize)
+  const number=$('#pageNumber')
+  number.max=Math.ceil(results.length/pageSize)
+  number.value=page+1
+  $('.pages span').textContent='of '+number.max
   $('#previous').disabled=page===0
   $('#next').disabled=(page+1)*pageSize>=results.length
 }
@@ -243,15 +284,18 @@ function reset(){
   go(-1)
 }
 $('#reset').onclick=reset
-for(const [id,d] of [['previous',-1],['next',1]])$('#'+id).onclick=()=>{
-  page+=d
-  selected=results[page*pageSize].id
-  list();read(results[page*pageSize]);save()
+$('#pageNumber').onchange=e=>{
+  const field=e.target
+  if(field.value&&field.validity.valid)move((+field.value-1)*pageSize)
+  else field.value=page+1
 }
+for(const [id,d] of [['previous',-1],['next',1]])$('#'+id).onclick=()=>move((page+d)*pageSize)
 let timer
 search.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>refresh('','replace'),120)}
 source.onchange=area.onchange=()=>refresh('',true)
 function experiment(parent,q){
+  if(q.trial||['resume-order','tokens','packing','expert-bursts','filter-proxy','clip-trigger','distill-length','checker-gap','release-gate',
+    'quality-audit','leak-check','restart','checkpoint-health','save-frequency','loss-spike','compute','promote','early-stop'].includes(q.id))return lab(parent,q)
   const fig=html(parent,'figure','experiment')
   const head=html(fig,'div','fighead')
   html(head,'b','','Experiment design')
@@ -319,9 +363,14 @@ function experiment(parent,q){
       'long-routing':[['Dense','Sparse'],['Memory off','Memory on']]
     }[q.id]
     visual.classList.add('factor')
-    for(const a of axes[0])for(const b of axes[1])html(visual,'div','condition',a+' × '+b)
-    caption.textContent='Run all four combinations to separate each change from their interaction. Compare '+measure.toLowerCase()+'.'
-    control.remove()
+    choices(['All four',...axes[0]],i=>{
+      axes[0].forEach((a,j)=>axes[1].forEach((b,k)=>{
+        const cell=html(visual,'div','condition',a+' × '+b)
+        if(i&&i!==j+1)cell.style.opacity='.38'
+        html(cell,'strong','',[[71,73],[75,84]][j][k]+'%')
+      }))
+      caption.textContent='Simulated pass rates. '+(i?'Holding '+axes[0][i-1].toLowerCase()+' fixed, switching to '+axes[1][1].toLowerCase()+' gains '+(i===1?2:9)+' points.':'The gain changes from 2 to 9 points across rows. Test each row separately to see the interaction.')+' In a real run compare '+measure.toLowerCase()+'.'
+    })
   }else if(q.id==='synthetic-data'){
     slider('Original examples retained each round',0,100,25,5,percent=>{
       for(let i=0;i<4;i++){
@@ -369,12 +418,13 @@ function experiment(parent,q){
   }
 }
 async function read(q){
+  navigate(q)
   const rev=++revision
   reader.replaceChildren()
   reader.scrollTop=0
   const head=html(reader,'div','readerhead')
   const back=html(head,'button','return','↑ Questions')
-  back.onclick=()=>$('.row[aria-current=true]')?.scrollIntoView({block:'center'})
+  back.onclick=()=>{browse(true);$('#catalog').scrollIntoView()}
   html(head,'small','',stages[primary(q)][0]+' / '+q.area)
   const copy=html(head,'button','copy','Copy link')
   copy.onclick=async()=>{
@@ -394,7 +444,7 @@ async function read(q){
     const links=html(reader,'div','related')
     html(links,'span','','Explore stages')
     for(const k of data.stages)html(links,'button','',stages[k][0]+' ↗').onclick=()=>{go(keys.indexOf(k));$('#catalog').scrollIntoView()}
-    for(const [title,field] of [['Published evidence','evidence'],['A proposed experiment','experiment'],['How to evaluate the result','measurement'],['What you’ll need','requirements']]){
+    for(const [title,field] of [['Run the experiment','experiment'],['What to measure','measurement'],['What you’ll need','requirements'],['Published evidence','evidence']]){
       html(reader,'h3','',title)
       html(reader,'p','',data[field])
       if(field==='evidence'){
@@ -411,7 +461,7 @@ async function start(){
   rows=await fetch('catalog.json').then(r=>r.json())
   for(const q of rows){
     q.areaSlug=slug(q.area)
-    q.text=[q.question,q.topic,q.area,q.papers,...q.stages.map(k=>stages[k][0])].join(' ').toLowerCase()
+    q.text=[q.id.replaceAll('-',' '),q.question,q.topic,q.area,q.papers,...q.stages.map(k=>stages[k][0])].join(' ').toLowerCase()
   }
   $('#stats').textContent=rows.length.toLocaleString()+' questions · '+new Set(rows.map(q=>q.area)).size+' research areas'
   restore()

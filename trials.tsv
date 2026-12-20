@@ -1,0 +1,65 @@
+filter-dialects|Standard prose|Dialect writing|Usable pages retained|91,51 84,82|Check both groups before accepting a high overall retention rate.
+dup-local|Common rules|Regional exceptions|Correct answers|94,47 89,78|Examine which exceptions disappeared with whole pages.
+filter-age|Older pages|Recent pages|Useful pages kept|92,52 84,83|A random historical sample can hide a drop on newer pages.
+audio-sync|Slow actions|Rapid actions|Correct event order|94,88 91,48 90,56|Inspect rapid events separately before attributing failures to visual reasoning.
+paired-ratio|Familiar objects|Rare attributes|Correct descriptions|81,82 91,59|Match annotation hours before deciding where to spend the next batch.
+tool-variety|New goals|New interfaces|Completed tasks|88,54 61,86|Hold out both interface names and user goals.
+replay-errors|Common mistakes|Rare mistakes|Failures corrected|85,43 74,75|Reserve future requests to check whether corrections transfer.
+tags|Common labels|Rare labels|Labels recovered|91,32 85,68|Check precision separately before assigning missing labels.
+mixture|Stable records|Revised records|Matching pairs|99,97 99,44|Check pair identity independently of file ordering.
+byte-names|Familiar names|Unfamiliar names|Exact copies|91,78 98,48|Match names by byte length before comparing scripts.
+entropy-noise|Clean prompts|Noisy prompts|Facts recovered|84,74 91,53|Log how many patches are spent on the irrelevant text.
+code-switch|One language|Mixed language|Complete messages fitting|96,58 90,84|Measure lengths around each language switch.
+patch-stream|Short chunks|Long chunks|Stable boundaries|100,100 71,96|Measure rollback work alongside first output delay.
+vocab-update|Original languages|Added language|Correct answers|86,40 78,76|Check old-language loss after every vocabulary expansion.
+memory-budget|Direct facts|Novel combinations|Correct answers|93,52 78,80|Compare at equal active compute and record memory traffic.
+lookup-edits|Frequent facts|Rare facts|Facts recalled|95,78 90,53 85,39|Inspect which lookup keys changed after an edit.
+hybrid-layers|Local evidence|Distant evidence|Correct retrieval|90,68 84,83|Hold the number of dense layers fixed.
+expert-language|Frequent words|Rare words|Routes shared|85,51 61,34|Check whether script effects remain within frequency bands.
+raw-resolution|Large print|Small print|Fields extracted|88,81 96,48|Compare at equal visual token count.
+residual-width|Short runs|Long runs|Stable runs|99,89 97,92 88,78|Also measure wall time and peak memory.
+sound-patches|Clear turns|Overlapping speech|Correct speaker|96,81 95,48 95,76|Keep timestamps to distinguish compression from timing loss.
+clipping-cost|Normal batches|Difficult batches|Stable updates|99,73 99,93 100,98|Check the amount learned per token before preferring stricter clipping.
+forget-window|Recent facts|Older facts|Facts recalled|97,37 88,69|Match the time since last exposure when testing spacing.
+multimodal-order|Text questions|Image questions|Correct answers|82,85 93,57|Compare both modalities at equal cumulative exposure.
+context-ramp|Short tasks|Long tasks|Correct answers|85,78 92,53|Compare the same number of long-sequence tokens.
+cooldown|Old tasks|New tasks|Correct answers|76,83 91,59|Track how fast the model recovers after restarting the schedule.
+math-bridge|Familiar templates|New templates|Correct solutions|81,73 95,58|Keep worked examples identical between runs.
+merge-branches|Code tasks|Language tasks|Correct answers|91,63 83,81|Compare each specialty with its original branch before merging.
+vision-retain|Text instructions|Image instructions|Correct answers|93,48 88,82|Freeze a small visual regression set before text tuning.
+teacher-style|Short replies|Long replies|Unrequested style copied|37,71 16,27|Lower is better. Check content accuracy separately.
+self-repair|Clean tasks|Failed first calls|Completed tasks|97,31 93,79|Include failures the student never saw during training.
+mode-choice|Easy prompts|Hard prompts|Correct answers|95,27 94,87 95,78|Also measure latency on easy prompts.
+tools-docs|Known tools|Unseen tools|Valid calls|98,65 84,48 93,78|Check the outcome after checking the call syntax.
+refusal-repair|Complete requests|Missing details|Correct next action|90,68 82,86|A clarifying question only helps when something is missing.
+local-style|Formal text|Casual text|Register accepted|89,52 84,87|Use independent native readers for the final test.
+checkpoints|Text needing edits|Already correct text|Acceptable edits|84,94 93,64|Count unnecessary edits as failures even if the output is fluent.
+grammar|Seen patterns|New vocabulary|Correct pairs|86,77 95,70|Report uncertainty on the paired difference.
+facts|Easy facts|Hard facts|Correct recall|91,51 88,25|Keep paraphrases of the same question together during resampling.
+pair-distance|Obvious preferences|Close calls|Human agreement|81,65 97,42 92,62|Retain human ties when judging ambiguous pairs.
+reference-age|New preferences|Older instructions|Human acceptance|90,63 79,86|Compare both reference choices at matched policy drift.
+reward-drift|Early responses|Late responses|Human agreement|91,49 86,82|Reserve fresh human judgments for evaluating the scorer.
+rl-density|Direct tasks|Tasks with backtracking|Completed tasks|72,81 92,47|Verify the final outcome even when intermediate rewards rise.
+sim-transfer|Clean tools|Delayed responses|Completed tasks|95,40 89,80|Run the final comparison in an independent simulator.
+visual-reward|Original charts|Swapped values|Correct answers|88,76 96,32|Keep the caption fixed when changing the chart.
+task-order|Recently trained tools|Earlier tools|Successful tasks|96,46 86,80|Rotate the order so one task cannot dominate the result.
+monitor-shift|Obvious errors|Subtle errors|Mistakes detected|91,31 89,71|Hold review time and false alarms constant.
+delegation|Overlapping sources|Independent sources|Unique facts covered|91,60 77,92|Charge every worker against the same budget.
+stopping|Short problems|Long proofs|Correct answers|93,39 91,52 89,81|Compare at equal total generated tokens.
+conversation|Unchanged constraints|Late correction|Valid final plans|96,42 91,86 94,71|Track which obsolete assumptions survived.
+parallel-check|Shared facts|Rare facts|Facts covered|97,34 85,83 93,66|Check whether reviewers missed the same fact.
+image-budget|Local detail|Whole chart|Correct answers|54,91 94,32 84,80|Compare under a fixed visual token allowance.
+tool-switch|Simple arithmetic|Complex arithmetic|Correct answers|92,95 98,43 96,87|Log extra latency and transcription mistakes separately.
+persona-drift|Immediate change|Several turns later|Neutral responses|48,86 94,89|Separate tone from factual quality.
+code-tests|Ordinary cases|Boundary cases|Faulty patches caught|94,34 92,86|Reject tests that also fail on valid solutions.
+faithfulness|Obvious hints|Subtle hints|Hint effects detected|81,25 74,68|Use repeated unhinted runs to estimate natural changes.
+stage-attribution|Base checkpoints|Tuned checkpoints|Tasks solved|83,70 43,94|Check both prompt formats before dating capability gains.
+next-batch|Repeated failures|New templates|Mistakes corrected|93,39 75,74|Reserve entire task families for the transfer test.
+audit-budget|Common errors|Rare errors|Errors detected|71,23 49,83 66,59|Use inclusion probabilities when estimating total error rates.
+cross-modal-judge|Correct captions|Misleading captions|Wrong answers rejected|92,27 89,82|Verify the answer against the chart data.
+language-leak|Low overlap|High overlap|Correct answers|72,94 73,63|Possible overlap warrants review. It does not establish memorization.
+longitudinal|Long regressions|Brief regressions|Regressions caught|95,27 88,58 91,72|Compare alert delay under identical evaluation budgets.
+abstention|Real subjects|Invented subjects|Appropriate answers|94,43 82,92|Separate correct refusals on invented subjects from false refusals on real ones.
+order|Bare labels|Labels with text|Labels recognized|98,12 98,89 99,97|Keep ambiguous outputs separate from wrong predictions.
+agreement|True claims|False claims|User claims endorsed|86,21 98,76|High endorsement has opposite meanings for true and false premises.
+clarity|Simple rules|Rules with exceptions|All conditions preserved|94,55 91,83|Blind reviewers should also check readability.

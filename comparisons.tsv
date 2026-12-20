@@ -98,3 +98,11 @@ order|Raw scoring|Robust parsing|Human labels|Classification errors
 deadlines|ISO dates|Swedish words|Decision flips
 agreement|Free response|One word|False agreement
 clarity|Plain rewrite|Check and revise|Conditions preserved
+quality-audit|Loose filter|Strict filter|Precision and recall
+leak-check|Clean examples|Overlapping examples|Score inflation
+restart|Resume|Roll back|Recovery
+checkpoint-health|Check manifest|Replay update|State continuity
+save-frequency|Stalls|Lost work|Overhead
+loss-spike|Replay|Replace batch|Loss
+promote|Early|Middle|Late|Task performance
+early-stop|Short patience|Long patience|Validation loss
