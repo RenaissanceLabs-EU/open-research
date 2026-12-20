@@ -18,6 +18,12 @@ for slug, route, refs, question, stake, test, metric, needs in table('frontier.t
     evidence = ' '.join(finding for _,_,finding in refs)
     links = ';'.join(f'{label} ({2000+int(identifier[:2])})|{identifier}' for identifier,label,_ in refs)
     field.append([slug, stages[route.split()[0]][0], question, stake, evidence, test, metric, needs, links])
+areas = {}
+for stage, name, members in table('areas.tsv'):
+    for identifier in members.split():
+        assert identifier not in areas and paths[identifier].split()[0]==stage, identifier
+        areas[identifier]=name
+assert set(areas)==set(paths)
 learn = 'https://learn.renaissancelabs.eu/'
 out = '''<!doctype html>
 <html lang="en"><head>
@@ -31,17 +37,17 @@ out = '''<!doctype html>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
 <main><section class="intro"><div><div class="preview">Preview</div><h1>Open Research</h1>
-<p>100 research questions, from the first training example to the evaluation that shapes the next run.</p></div></section>
+<p><span id="introText">Explore 20 research areas and 100 questions across the training loop.</span></p></div></section>
 <section class="atlas" hidden aria-label="Research map">
-<div class="maphead"><h2>The training loop</h2><div class="modes"><button aria-pressed="true" id="loop">Process</button><button aria-pressed="false" id="network">Connections</button></div><button id="reset">All questions</button></div>
+<div class="maphead"><h2>The training loop</h2><div class="modes"><button id="overview" aria-pressed="true">Overview</button><button aria-pressed="true" id="loop">Process</button><button aria-pressed="false" id="network">Connections</button></div><button id="reset">All questions</button></div>
 <div class="spread">
-<div class="plot"><svg></svg><output hidden></output></div>
+<svg class="branches" aria-hidden="true"></svg><div class="topics"></div><div class="plot"><svg></svg><output hidden></output></div>
 <div class="panel">
 <p class="legend">Follow the arrows from data to evaluation. Each dot is a research question. Select a stage to explore it.</p>
 <div class="stepper"><button id="back" aria-label="Previous stage">←</button><button id="step"></button><button id="forward" aria-label="Next stage">→</button></div><div class="handoff"></div><div class="pager"><small></small><button class="prev" aria-label="Previous question">←</button><button class="next" aria-label="Next question">→</button></div>
 <div aria-live="polite"><h3></h3><p class="desc"></p><div class="route"></div><a href="#catalog">Read the experiment ↓</a></div>
 </div></div>
-<div class="insight" aria-live="polite"></div>
+<div class="spotlight"></div><div class="insight" aria-live="polite"></div>
 </section>
 <section id="catalog" aria-label="Research questions">
 <h2 class="listTitle">Research questions</h2><p class="note">These are proposed studies inspired by published work. The papers provide context. Some questions may already have partial answers.</p>
@@ -79,12 +85,12 @@ for pos,row in enumerate(all_rows):
     ids.add(slug)
     route=paths[slug].split()
     assert len(set(route))==len(route) and set(route)<=stages.keys()
-    records.append(dict(id=slug,collection=collection,topic=kind,question=unescape(title), stages=route, evidence=unescape(evidence),experiment=unescape(test),measurement=unescape(measure),requirements=unescape(needs),sources=[dict(label=unescape(a),url=unescape(b)) for b,a in re.findall(r'<a href="([^"]+)">([^<]+) ↗</a>',sources)]))
+    records.append(dict(id=slug,area=areas[slug],collection=collection,topic=kind,question=unescape(title), stages=route, evidence=unescape(evidence),experiment=unescape(test),measurement=unescape(measure),requirements=unescape(needs),sources=[dict(label=unescape(a),url=unescape(b)) for b,a in re.findall(r'<a href="([^"]+)">([^<]+) ↗</a>',sources)]))
     trail=' · '.join(escape(stages[k][0]) for k in route)
     out+=f'''
-<details data-path="{paths[slug]}" id="{slug}" data-kind="{kind}" data-collection="{collection}">
-<summary><span class="num">{pos+1:02}</span><span class="text"><span class="meta">{meta} · {escape(stages[route[0]][0]) if kind != stages[route[0]][0] else 'Across the field'}</span><span class="title">{title}</span>{lead}</span><span class="plus" aria-hidden="true"></span></summary>
-<div class="brief"><p class="trail">{trail}</p><h2>Published evidence</h2><p>{evidence}</p>
+<details data-area="{escape(areas[slug])}" data-path="{paths[slug]}" id="{slug}" data-kind="{kind}" data-collection="{collection}">
+<summary><span class="num">{pos+1:02}</span><span class="text"><span class="meta">{escape(stages[route[0]][0])} · {escape(areas[slug])}</span><span class="title">{title}</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief">{lead}<p class="trail">{trail}</p><h2>Published evidence</h2><p>{evidence}</p>
 <div class="sources">{sources}</div>
 <h2>A proposed experiment</h2><p>{test}</p>
 <h2>How to evaluate the result</h2><p>{measure}</p>

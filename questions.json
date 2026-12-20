@@ -44,6 +44,7 @@
   "questions": [
     {
       "id": "synthetic-data",
+      "area": "Dataset construction",
       "collection": "field",
       "topic": "Training",
       "question": "How much human data should survive each round of synthetic training?",
@@ -68,6 +69,7 @@
     },
     {
       "id": "filter-dialects",
+      "area": "Corpus quality",
       "collection": "field",
       "topic": "Data",
       "question": "Whose language disappears under a quality filter?",
@@ -92,6 +94,7 @@
     },
     {
       "id": "dup-local",
+      "area": "Corpus quality",
       "collection": "field",
       "topic": "Data",
       "question": "When do near duplicates teach useful regional differences?",
@@ -116,6 +119,7 @@
     },
     {
       "id": "filter-age",
+      "area": "Corpus quality",
       "collection": "field",
       "topic": "Data",
       "question": "How quickly does a quality classifier go stale?",
@@ -140,12 +144,13 @@
     },
     {
       "id": "audio-sync",
+      "area": "Dataset construction",
       "collection": "field",
       "topic": "Data",
       "question": "How much audio drift corrupts visual grounding?",
       "stages": [
         "data",
-        "arch"
+        "sft"
       ],
       "evidence": "Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens. The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.",
       "experiment": "Offset audio in both directions on licensed clips of simple actions. Keep a clean test set and compare adapters trained at several offsets.",
@@ -164,12 +169,13 @@
     },
     {
       "id": "paired-ratio",
+      "area": "Dataset construction",
       "collection": "field",
       "topic": "Data",
       "question": "Which captions are worth collecting twice?",
       "stages": [
         "data",
-        "base"
+        "sft"
       ],
       "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
       "experiment": "Spend equal annotation time on second captions for existing images or first captions for new ones. Train matched adapters with identical image exposure counts.",
@@ -188,6 +194,7 @@
     },
     {
       "id": "tool-variety",
+      "area": "Dataset construction",
       "collection": "field",
       "topic": "Data",
       "question": "Should synthetic tool tasks vary the goal or the interface?",
@@ -212,6 +219,7 @@
     },
     {
       "id": "replay-errors",
+      "area": "Dataset construction",
       "collection": "field",
       "topic": "Data",
       "question": "Which user corrections belong in the next training set?",
@@ -237,6 +245,7 @@
     },
     {
       "id": "filter-proxy",
+      "area": "Corpus quality",
       "collection": "field",
       "topic": "Data",
       "question": "Can a small model pick the best corpus for a larger one?",
@@ -261,12 +270,13 @@
     },
     {
       "id": "tags",
+      "area": "Corpus quality",
       "collection": "lab",
       "topic": "Paper",
       "question": "Can we route models whose task labels are missing?",
       "stages": [
         "data",
-        "inference"
+        "eval"
       ],
       "evidence": "In the router paper’s Hub snapshot, 64.9% of models lacked an explicit pipeline tag. The final retrieval stage indexed only tagged models.",
       "experiment": "Mask tags on a public sample of tagged cards. Remove label fields and badges. Split by model family to avoid near duplicates. Compare a keyword baseline with a classifier using descriptions and architecture. Then hand-check a small sample of genuinely untagged cards.",
@@ -281,6 +291,7 @@
     },
     {
       "id": "mixture",
+      "area": "Dataset construction",
       "collection": "lab",
       "topic": "Recipe",
       "question": "Can two labs rebuild the same preference data?",
@@ -301,6 +312,7 @@
     },
     {
       "id": "tokens",
+      "area": "Multilingual text",
       "collection": "field",
       "topic": "Language",
       "question": "Who gets less context for the same price?",
@@ -322,6 +334,7 @@
     },
     {
       "id": "byte-names",
+      "area": "Multilingual text",
       "collection": "field",
       "topic": "Tokenization",
       "question": "Can byte patches preserve unfamiliar names across scripts?",
@@ -346,6 +359,7 @@
     },
     {
       "id": "entropy-noise",
+      "area": "Sequence boundaries",
       "collection": "field",
       "topic": "Tokenization",
       "question": "Does noise consume the compute intended for difficult words?",
@@ -366,6 +380,7 @@
     },
     {
       "id": "numeric-chunks",
+      "area": "Sequence boundaries",
       "collection": "field",
       "topic": "Tokenization",
       "question": "Where should a tokenizer split long numbers?",
@@ -390,6 +405,7 @@
     },
     {
       "id": "code-switch",
+      "area": "Multilingual text",
       "collection": "field",
       "topic": "Tokenization",
       "question": "Does a shared vocabulary penalize code-switching?",
@@ -414,6 +430,7 @@
     },
     {
       "id": "patch-stream",
+      "area": "Sequence boundaries",
       "collection": "field",
       "topic": "Tokenization",
       "question": "Can a streaming tokenizer commit to a boundary early?",
@@ -434,6 +451,7 @@
     },
     {
       "id": "vocab-update",
+      "area": "Multilingual text",
       "collection": "field",
       "topic": "Tokenization",
       "question": "When is it worth adding vocabulary halfway through training?",
@@ -458,6 +476,7 @@
     },
     {
       "id": "memory-budget",
+      "area": "Memory & routing",
       "collection": "field",
       "topic": "Architecture",
       "question": "How much capacity belongs in memory rather than experts?",
@@ -482,6 +501,7 @@
     },
     {
       "id": "lookup-edits",
+      "area": "Memory & routing",
       "collection": "field",
       "topic": "Architecture",
       "question": "How brittle is conditional memory to a spelling change?",
@@ -506,6 +526,7 @@
     },
     {
       "id": "hybrid-layers",
+      "area": "Layers & encoders",
       "collection": "field",
       "topic": "Architecture",
       "question": "Which layers still need dense attention?",
@@ -530,6 +551,7 @@
     },
     {
       "id": "expert-language",
+      "area": "Memory & routing",
       "collection": "field",
       "topic": "Architecture",
       "question": "Do experts specialize in languages or in their scripts?",
@@ -554,6 +576,7 @@
     },
     {
       "id": "expert-bursts",
+      "area": "Memory & routing",
       "collection": "field",
       "topic": "Architecture",
       "question": "Can average expert balance hide short traffic spikes?",
@@ -574,12 +597,13 @@
     },
     {
       "id": "raw-resolution",
+      "area": "Layers & encoders",
       "collection": "field",
       "topic": "Architecture",
       "question": "When does an image encoder earn its cost?",
       "stages": [
         "arch",
-        "data"
+        "inference"
       ],
       "evidence": "The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
       "experiment": "Compare patch-based and encoded input at several resolutions on the same scanned forms. Match visual token budgets and use a transcription-only control.",
@@ -598,6 +622,7 @@
     },
     {
       "id": "residual-width",
+      "area": "Layers & encoders",
       "collection": "field",
       "topic": "Architecture",
       "question": "How many residual streams justify their memory cost?",
@@ -622,6 +647,7 @@
     },
     {
       "id": "sound-patches",
+      "area": "Layers & encoders",
       "collection": "field",
       "topic": "Architecture",
       "question": "Should quiet audio occupy fewer patches?",
@@ -646,12 +672,13 @@
     },
     {
       "id": "long-routing",
+      "area": "Memory & routing",
       "collection": "field",
       "topic": "Architecture",
       "question": "Do sparse attention and lookup memory recover the same facts?",
       "stages": [
         "arch",
-        "mid"
+        "inference"
       ],
       "evidence": "DeepSeek-V3.2 uses sparse attention to reduce the computational cost of processing long contexts. Engram allocates some capacity to lookup tables for sequences of tokens and reports a trade-off between memory and expert computation.",
       "experiment": "Cross sparse and dense attention with lookup memory enabled or disabled in small matched runs. Test repeated phrases and newly introduced relations separately.",
@@ -670,6 +697,7 @@
     },
     {
       "id": "repetition",
+      "area": "Scaling & schedules",
       "collection": "field",
       "topic": "Training",
       "question": "When is it worth training on the same text twice?",
@@ -690,6 +718,7 @@
     },
     {
       "id": "compute",
+      "area": "Scaling & schedules",
       "collection": "field",
       "topic": "Training",
       "question": "Should a lab train a smaller model for longer?",
@@ -710,6 +739,7 @@
     },
     {
       "id": "clip-trigger",
+      "area": "Training stability",
       "collection": "field",
       "topic": "Pre-training",
       "question": "Which signal warns of an unstable training run first?",
@@ -734,6 +764,7 @@
     },
     {
       "id": "clipping-cost",
+      "area": "Training stability",
       "collection": "field",
       "topic": "Pre-training",
       "question": "Does clipping attention too often slow learning?",
@@ -754,6 +785,7 @@
     },
     {
       "id": "resume-order",
+      "area": "Training stability",
       "collection": "field",
       "topic": "Pre-training",
       "question": "How reproducible is a restart when the data order changes?",
@@ -774,12 +806,13 @@
     },
     {
       "id": "forget-window",
+      "area": "Scaling & schedules",
       "collection": "field",
       "topic": "Pre-training",
       "question": "How long does a fact survive after its last appearance?",
       "stages": [
         "base",
-        "mid"
+        "eval"
       ],
       "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. The authors observed little loss penalty for up to four passes over data in their compute-matched setting.",
       "experiment": "Insert fictional associations at controlled points in a fixed stream. Vary their spacing while matching exposure count and test at regular checkpoints.",
@@ -798,12 +831,13 @@
     },
     {
       "id": "multimodal-order",
+      "area": "Scaling & schedules",
       "collection": "field",
       "topic": "Pre-training",
       "question": "When should vision enter a text training run?",
       "stages": [
         "base",
-        "arch"
+        "data"
       ],
       "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.",
       "experiment": "Train with interleaved text and images from the start or delay the same image batches until later. Match total exposure and optimizer steps.",
@@ -822,6 +856,7 @@
     },
     {
       "id": "packing",
+      "area": "Scaling & schedules",
       "collection": "field",
       "topic": "Pre-training",
       "question": "When does packing documents create false associations?",
@@ -846,6 +881,7 @@
     },
     {
       "id": "batch-shift",
+      "area": "Training stability",
       "collection": "field",
       "topic": "Pre-training",
       "question": "Does changing the batch size change the best data mix?",
@@ -870,6 +906,7 @@
     },
     {
       "id": "context-ramp",
+      "area": "Scaling & schedules",
       "collection": "field",
       "topic": "Pre-training",
       "question": "How early should long sequences enter training?",
@@ -894,6 +931,7 @@
     },
     {
       "id": "anneal-mix",
+      "area": "Domain adaptation",
       "collection": "field",
       "topic": "Mid-training",
       "question": "Is the late improvement coming from better data or a lower learning rate?",
@@ -918,6 +956,7 @@
     },
     {
       "id": "domain-replay",
+      "area": "Domain adaptation",
       "collection": "field",
       "topic": "Mid-training",
       "question": "How much general text keeps a specialist multilingual?",
@@ -942,6 +981,7 @@
     },
     {
       "id": "length-transfer",
+      "area": "Continuation strategy",
       "collection": "field",
       "topic": "Mid-training",
       "question": "Does training on long books help with long conversations?",
@@ -966,6 +1006,7 @@
     },
     {
       "id": "cooldown",
+      "area": "Continuation strategy",
       "collection": "field",
       "topic": "Mid-training",
       "question": "Can a cooled-down checkpoint resume efficient learning?",
@@ -990,6 +1031,7 @@
     },
     {
       "id": "fact-update",
+      "area": "Domain adaptation",
       "collection": "field",
       "topic": "Mid-training",
       "question": "Can new training data replace an outdated fact without erasing its history?",
@@ -1014,6 +1056,7 @@
     },
     {
       "id": "math-bridge",
+      "area": "Domain adaptation",
       "collection": "field",
       "topic": "Mid-training",
       "question": "Should worked examples enter before instruction tuning?",
@@ -1038,6 +1081,7 @@
     },
     {
       "id": "merge-branches",
+      "area": "Continuation strategy",
       "collection": "field",
       "topic": "Mid-training",
       "question": "Can two specialist checkpoints share one instruction-tuning run?",
@@ -1062,6 +1106,7 @@
     },
     {
       "id": "diversity",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Training",
       "question": "Should the next thousand examples cover new tasks or harder cases?",
@@ -1082,12 +1127,13 @@
     },
     {
       "id": "vision-retain",
+      "area": "Tuning outcomes",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "When does text-only instruction tuning weaken visual reasoning?",
       "stages": [
         "sft",
-        "arch"
+        "data"
       ],
       "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.",
       "experiment": "Tune one multimodal base on text alone or with a small visual replay set. Test chart reading and spatial questions before each epoch.",
@@ -1106,6 +1152,7 @@
     },
     {
       "id": "teacher-style",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "Can a student inherit a teacher’s arbitrary formatting preferences?",
@@ -1130,6 +1177,7 @@
     },
     {
       "id": "distill-length",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "How short can a teaching explanation be before transfer suffers?",
@@ -1154,6 +1202,7 @@
     },
     {
       "id": "self-repair",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "Should demonstrations include failed attempts and recovery?",
@@ -1178,6 +1227,7 @@
     },
     {
       "id": "mode-choice",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "Can a model learn when to skip a long explanation?",
@@ -1202,6 +1252,7 @@
     },
     {
       "id": "tools-docs",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "Should tool demonstrations include the whole manual?",
@@ -1226,6 +1277,7 @@
     },
     {
       "id": "refusal-repair",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "How do we teach a model to ask for missing details?",
@@ -1250,12 +1302,13 @@
     },
     {
       "id": "local-style",
+      "area": "Demonstrations",
       "collection": "field",
       "topic": "Supervised tuning",
       "question": "Do translated instructions teach the register local users expect?",
       "stages": [
         "sft",
-        "tokens"
+        "data"
       ],
       "evidence": "The reported effect of matching the reasoning language to the question differed between reasoning and cultural tasks. FineWeb2 adapts filtering and deduplication to different languages.",
       "experiment": "Compare translated and locally written examples with matched intent. Ask blind readers to judge replies to formal and informal prompts.",
@@ -1274,6 +1327,7 @@
     },
     {
       "id": "checkpoints",
+      "area": "Tuning outcomes",
       "collection": "lab",
       "topic": "Run",
       "question": "Which checkpoint writes better Swedish?",
@@ -1294,6 +1348,7 @@
     },
     {
       "id": "grammar",
+      "area": "Tuning outcomes",
       "collection": "lab",
       "topic": "Run",
       "question": "Do five more correct answers mean better grammar?",
@@ -1318,6 +1373,7 @@
     },
     {
       "id": "facts",
+      "area": "Tuning outcomes",
       "collection": "lab",
       "topic": "Run",
       "question": "Does one more recalled fact survive a change of wording?",
@@ -1337,28 +1393,8 @@
       ]
     },
     {
-      "id": "clarity",
-      "collection": "lab",
-      "topic": "Paper",
-      "question": "Can simpler Swedish preserve every deadline and obligation?",
-      "stages": [
-        "sft",
-        "inference",
-        "eval"
-      ],
-      "evidence": "The plain-language study compared 16 pairs of rewrites. Its authors found that readability and preservation of meaning can diverge, and that the effect of automatic checks varied by test set.",
-      "experiment": "Create fictional decisions containing exceptions, deadlines and obligations. Compare a plain rewrite with one followed by a check for missing conditions. Have independent readers recover the required action and deadline from each version.",
-      "measurement": "Report how often every condition survives and how often readers identify the right action. Compare these with the LIX readability score and publish a counterexample.",
-      "requirements": "Synthetic texts, a text model and Swedish readers",
-      "sources": [
-        {
-          "label": "Paper 33 · Plain language",
-          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/"
-        }
-      ]
-    },
-    {
       "id": "pair-distance",
+      "area": "Annotation quality",
       "collection": "field",
       "topic": "Preferences",
       "question": "Which preference pairs are too close to teach a useful distinction?",
@@ -1383,6 +1419,7 @@
     },
     {
       "id": "length-bias",
+      "area": "Preference objectives",
       "collection": "field",
       "topic": "Preferences",
       "question": "Can we reward completeness without rewarding verbosity?",
@@ -1407,6 +1444,7 @@
     },
     {
       "id": "ties",
+      "area": "Annotation quality",
       "collection": "field",
       "topic": "Preferences",
       "question": "What information is lost when annotators call a tie?",
@@ -1427,6 +1465,7 @@
     },
     {
       "id": "reference-age",
+      "area": "Preference objectives",
       "collection": "field",
       "topic": "Preferences",
       "question": "Which checkpoint should anchor preference learning?",
@@ -1451,6 +1490,7 @@
     },
     {
       "id": "panel-mix",
+      "area": "Annotation quality",
       "collection": "field",
       "topic": "Preferences",
       "question": "Whose preferences survive a multilingual majority vote?",
@@ -1475,12 +1515,13 @@
     },
     {
       "id": "judge-order",
+      "area": "Annotation quality",
       "collection": "field",
       "topic": "Preferences",
       "question": "How much judge position bias reaches the trained model?",
       "stages": [
         "align",
-        "data"
+        "eval"
       ],
       "evidence": "Position effects varied across judges and depended on the quality gap between answers. DPO trains directly on pairs of preferred and rejected responses using a reference policy.",
       "experiment": "Create labels from one presentation order or from agreement after reversal. Subsample to equal pair counts and keep a human-labeled holdout.",
@@ -1498,59 +1539,13 @@
       ]
     },
     {
-      "id": "reward-drift",
-      "collection": "field",
-      "topic": "Preferences",
-      "question": "When do old preferences stop predicting new policy quality?",
-      "stages": [
-        "align",
-        "rl"
-      ],
-      "evidence": "DPO trains directly on pairs of preferred and rejected responses using a reference policy. DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.",
-      "experiment": "Freeze a preference scorer and sample answers after each policy update. Blind reviewers to checkpoint identity and refresh labels only in a comparison arm.",
-      "measurement": "Track rank correlation and the first checkpoint where scorer gains diverge from human ratings.",
-      "requirements": "Saved policy snapshots and an independent review panel",
-      "sources": [
-        {
-          "label": "Direct Preference Optimization (2023)",
-          "url": "https://arxiv.org/abs/2305.18290"
-        },
-        {
-          "label": "DeepSeek · R1 (2025)",
-          "url": "https://arxiv.org/abs/2501.12948"
-        }
-      ]
-    },
-    {
-      "id": "abstention",
-      "collection": "lab",
-      "topic": "Recipe",
-      "question": "When should a model say “I don’t know”?",
-      "stages": [
-        "align",
-        "sft",
-        "inference",
-        "eval"
-      ],
-      "evidence": "After supervised training and a round of preference training, Prelude fabricated answers on 1.8% of invented subjects in default mode. It also declined 31 of 80 questions about well-known people.",
-      "experiment": "Make pairs of real and invented names from the same profession. Keep the question fixed. Compare the default prompt with one that asks the model to abstain only when it cannot identify the person. Have a reviewer check answers against a reference without seeing the prompt.",
-      "measurement": "Report fabrication on invented names, refusals on real names and correct answers on real names. Look for fewer refusals without more fabrications.",
-      "requirements": "Two prompts, a fresh set of names and a reviewer",
-      "sources": [
-        {
-          "label": "Prelude 9B · Hallucination R2",
-          "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-hallucination-r2/#check"
-        }
-      ]
-    },
-    {
       "id": "rl-reach",
+      "area": "Policy training",
       "collection": "field",
       "topic": "Training",
       "question": "Does reinforcement learning teach new skills or make old ones easier to sample?",
       "stages": [
         "rl",
-        "base",
         "inference",
         "eval"
       ],
@@ -1570,13 +1565,40 @@
       ]
     },
     {
+      "id": "reward-drift",
+      "area": "Rewards & verification",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "When do old preferences stop predicting new policy quality?",
+      "stages": [
+        "rl",
+        "align",
+        "eval"
+      ],
+      "evidence": "DPO trains directly on pairs of preferred and rejected responses using a reference policy. DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.",
+      "experiment": "Freeze a preference scorer and sample answers after each policy update. Blind reviewers to checkpoint identity and refresh labels only in a comparison arm.",
+      "measurement": "Track rank correlation and the first checkpoint where scorer gains diverge from human ratings.",
+      "requirements": "Saved policy snapshots and an independent review panel",
+      "sources": [
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        },
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        }
+      ]
+    },
+    {
       "id": "rl-density",
+      "area": "Rewards & verification",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "When should an agent receive partial credit?",
       "stages": [
         "rl",
-        "align"
+        "eval"
       ],
       "evidence": "DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards. The K2 team combined interactions with simulated and real environments during reinforcement learning.",
       "experiment": "Compare terminal rewards with rewards for verified milestones on a scheduling simulator. Include tasks where a correct plan requires undoing a step.",
@@ -1595,6 +1617,7 @@
     },
     {
       "id": "rollout-mix",
+      "area": "Policy training",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "Should the next rollout revisit a hard prompt or try a fresh one?",
@@ -1619,6 +1642,7 @@
     },
     {
       "id": "sim-transfer",
+      "area": "Policy training",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "How realistic must a tool simulator be?",
@@ -1643,12 +1667,13 @@
     },
     {
       "id": "visual-reward",
+      "area": "Rewards & verification",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "Can text rewards improve visual reasoning without teaching shortcuts?",
       "stages": [
         "rl",
-        "arch"
+        "eval"
       ],
       "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
       "experiment": "Compare joint and text-only rewards on generated charts. At test time swap the data while keeping titles and formatting fixed.",
@@ -1667,6 +1692,7 @@
     },
     {
       "id": "checker-gap",
+      "area": "Rewards & verification",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "How much does verifier error distort learning?",
@@ -1687,12 +1713,13 @@
     },
     {
       "id": "task-order",
+      "area": "Policy training",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "Does training on one tool at a time improve transfer?",
       "stages": [
         "rl",
-        "mid"
+        "eval"
       ],
       "evidence": "Mehta and Chen trained separate adapters on five task families. Their document adapter gained eight points on AutomationBench despite training without API tools. The K2 team combined interactions with simulated and real environments during reinforcement learning.",
       "experiment": "Compare blocked and interleaved practice on search, sorting and scheduling. Rotate the block order across seeds and match calls per tool.",
@@ -1711,6 +1738,7 @@
     },
     {
       "id": "monitor-shift",
+      "area": "Rewards & verification",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "Does a reward change what reviewers can infer from reasoning traces?",
@@ -1735,6 +1763,7 @@
     },
     {
       "id": "delegation",
+      "area": "Policy training",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "When should an agent learn to delegate?",
@@ -1759,6 +1788,7 @@
     },
     {
       "id": "stopping",
+      "area": "Policy training",
       "collection": "field",
       "topic": "Reinforcement learning",
       "question": "Can a learned stopping rule keep hard questions from being cut short?",
@@ -1783,13 +1813,14 @@
     },
     {
       "id": "thinking-language",
+      "area": "Reasoning & cost",
       "collection": "field",
       "topic": "Language",
       "question": "Which language should a model reason in?",
       "stages": [
         "inference",
-        "tokens",
-        "eval"
+        "eval",
+        "tokens"
       ],
       "evidence": "The answer depends on the task. Tam and colleagues found that matching the input language hurt some reasoning scores but helped on cultural questions. Qi and colleagues found that controlling the written trace made it easier to follow but could cost accuracy. How much of that cost comes from the language itself, the instruction, or running out of tokens?",
       "experiment": "Keep the question and final answer in Swedish. Randomize four instructions across the same items: no language rule, English working, Swedish working, and a neutral instruction of similar length. Start with 30 arithmetic problems and 30 questions about Swedish culture checked by native speakers. Repeat with a larger token limit.",
@@ -1812,6 +1843,7 @@
     },
     {
       "id": "conversation",
+      "area": "Context & agents",
       "collection": "field",
       "topic": "Agents",
       "question": "Why do assistants cling to their first wrong guess?",
@@ -1832,6 +1864,7 @@
     },
     {
       "id": "context",
+      "area": "Context & agents",
       "collection": "field",
       "topic": "Evaluation",
       "question": "How long is a context window when the wording changes?",
@@ -1852,6 +1885,7 @@
     },
     {
       "id": "budget",
+      "area": "Reasoning & cost",
       "collection": "field",
       "topic": "Reasoning",
       "question": "Should a model think longer or start over?",
@@ -1871,12 +1905,13 @@
     },
     {
       "id": "stale-facts",
+      "area": "Context & agents",
       "collection": "field",
       "topic": "Agents",
       "question": "When should an assistant believe a document over its memory?",
       "stages": [
         "inference",
-        "data"
+        "eval"
       ],
       "evidence": "Kortukov and colleagues found that models had more trouble updating an answer when the old answer also appeared in the document. Would a timestamp help, or does the system need to separate current and superseded text?",
       "experiment": "Create paired versions of fictional product manuals. Establish the initial rule, then change it. Present only the new rule, both versions with dates, or both with explicit status labels. Reverse paragraph order and include unchanged rules.",
@@ -1895,6 +1930,7 @@
     },
     {
       "id": "parallel-check",
+      "area": "Context & agents",
       "collection": "field",
       "topic": "Inference",
       "question": "When do parallel reviewers make the same mistake?",
@@ -1919,6 +1955,7 @@
     },
     {
       "id": "cache-cost",
+      "area": "Context & agents",
       "collection": "field",
       "topic": "Inference",
       "question": "Which old context can a model afford to forget?",
@@ -1943,6 +1980,7 @@
     },
     {
       "id": "trace-translate",
+      "area": "Reasoning & cost",
       "collection": "field",
       "topic": "Inference",
       "question": "Is translating an explanation better than changing the reasoning language?",
@@ -1967,6 +2005,7 @@
     },
     {
       "id": "image-budget",
+      "area": "Reasoning & cost",
       "collection": "field",
       "topic": "Inference",
       "question": "Which image regions deserve the next thousand tokens?",
@@ -1991,12 +2030,13 @@
     },
     {
       "id": "tool-switch",
+      "area": "Reasoning & cost",
       "collection": "field",
       "topic": "Inference",
       "question": "When should a reasoning model hand arithmetic to a calculator?",
       "stages": [
         "inference",
-        "sft"
+        "eval"
       ],
       "evidence": "OpenAI trained gpt-oss for tool use, including Python and developer-defined functions.",
       "experiment": "Compare always calling, never calling and calling when two short estimates disagree. Vary operand length and unit conversions.",
@@ -2011,6 +2051,7 @@
     },
     {
       "id": "persona-drift",
+      "area": "Context & agents",
       "collection": "field",
       "topic": "Inference",
       "question": "How long does a requested writing style persist after the user changes tasks?",
@@ -2035,6 +2076,7 @@
     },
     {
       "id": "retrieval",
+      "area": "Context & agents",
       "collection": "lab",
       "topic": "Paper",
       "question": "Can reranking recover a fact buried in a long document?",
@@ -2055,6 +2097,7 @@
     },
     {
       "id": "code-tests",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Agents",
       "question": "How many passing patches actually fix the bug?",
@@ -2078,6 +2121,7 @@
     },
     {
       "id": "faithfulness",
+      "area": "Behavior & reliability",
       "collection": "field",
       "topic": "Reasoning",
       "question": "When can we trust a model’s explanation?",
@@ -2102,6 +2146,7 @@
     },
     {
       "id": "judge",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "Would the same model win if the judge read its answer second?",
@@ -2125,6 +2170,7 @@
     },
     {
       "id": "stage-attribution",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "At which checkpoint did a model first learn a skill reliably?",
@@ -2146,6 +2192,7 @@
     },
     {
       "id": "next-batch",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "Which benchmark failures should change the next data collection round?",
@@ -2170,6 +2217,7 @@
     },
     {
       "id": "audit-budget",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "Which answers should a limited human review team inspect first?",
@@ -2194,12 +2242,13 @@
     },
     {
       "id": "cross-modal-judge",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "Can a text judge tell whether an answer used the image?",
       "stages": [
         "eval",
-        "arch"
+        "inference"
       ],
       "evidence": "The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
       "experiment": "Pair charts differing in one value with identical captions. Compare text-only and multimodal judges against answers verified from the underlying tables.",
@@ -2218,6 +2267,7 @@
     },
     {
       "id": "language-leak",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "Does a translated benchmark still test unfamiliar examples?",
@@ -2242,6 +2292,7 @@
     },
     {
       "id": "longitudinal",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "How many checkpoints do we need to detect a temporary regression?",
@@ -2266,6 +2317,7 @@
     },
     {
       "id": "release-gate",
+      "area": "Measurement quality",
       "collection": "field",
       "topic": "Evaluation",
       "question": "When should an apparent agent improvement send us back to training?",
@@ -2289,7 +2341,29 @@
       ]
     },
     {
+      "id": "abstention",
+      "area": "Behavior & reliability",
+      "collection": "lab",
+      "topic": "Recipe",
+      "question": "When should a model say “I don’t know”?",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "After supervised training and a round of preference training, Prelude fabricated answers on 1.8% of invented subjects in default mode. It also declined 31 of 80 questions about well-known people.",
+      "experiment": "Make pairs of real and invented names from the same profession. Keep the question fixed. Compare the default prompt with one that asks the model to abstain only when it cannot identify the person. Have a reviewer check answers against a reference without seeing the prompt.",
+      "measurement": "Report fabrication on invented names, refusals on real names and correct answers on real names. Look for fewer refusals without more fabrications.",
+      "requirements": "Two prompts, a fresh set of names and a reviewer",
+      "sources": [
+        {
+          "label": "Prelude 9B · Hallucination R2",
+          "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-hallucination-r2/#check"
+        }
+      ]
+    },
+    {
       "id": "order",
+      "area": "Behavior & reliability",
       "collection": "lab",
       "topic": "Paper",
       "question": "Did the model fail, or did the scorer miss the answer?",
@@ -2310,6 +2384,7 @@
     },
     {
       "id": "deadlines",
+      "area": "Behavior & reliability",
       "collection": "lab",
       "topic": "Recipe",
       "question": "Does writing a date in words change a decision?",
@@ -2330,6 +2405,7 @@
     },
     {
       "id": "agreement",
+      "area": "Behavior & reliability",
       "collection": "lab",
       "topic": "Paper",
       "question": "Does a one-word answer make a model look more agreeable?",
@@ -2345,6 +2421,27 @@
         {
           "label": "Paper 09 · User pressure",
           "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/"
+        }
+      ]
+    },
+    {
+      "id": "clarity",
+      "area": "Behavior & reliability",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "Can simpler Swedish preserve every deadline and obligation?",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "The plain-language study compared 16 pairs of rewrites. Its authors found that readability and preservation of meaning can diverge, and that the effect of automatic checks varied by test set.",
+      "experiment": "Create fictional decisions containing exceptions, deadlines and obligations. Compare a plain rewrite with one followed by a check for missing conditions. Have independent readers recover the required action and deadline from each version.",
+      "measurement": "Report how often every condition survives and how often readers identify the right action. Compare these with the LIX readability score and publish a counterexample.",
+      "requirements": "Synthetic texts, a text model and Swedish readers",
+      "sources": [
+        {
+          "label": "Paper 33 · Plain language",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/"
         }
       ]
     }

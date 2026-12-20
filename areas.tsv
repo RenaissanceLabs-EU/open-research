@@ -1,0 +1,20 @@
+data|Corpus quality|filter-dialects dup-local filter-age filter-proxy tags
+data|Dataset construction|synthetic-data audio-sync paired-ratio tool-variety replay-errors mixture
+tokens|Multilingual text|tokens byte-names code-switch vocab-update
+tokens|Sequence boundaries|entropy-noise numeric-chunks patch-stream
+arch|Memory & routing|memory-budget lookup-edits expert-language expert-bursts long-routing
+arch|Layers & encoders|hybrid-layers raw-resolution residual-width sound-patches
+base|Training stability|clip-trigger clipping-cost resume-order batch-shift
+base|Scaling & schedules|repetition compute forget-window multimodal-order packing context-ramp
+mid|Domain adaptation|anneal-mix domain-replay fact-update math-bridge
+mid|Continuation strategy|length-transfer cooldown merge-branches
+sft|Demonstrations|diversity teacher-style distill-length self-repair mode-choice tools-docs refusal-repair local-style
+sft|Tuning outcomes|vision-retain checkpoints grammar facts
+align|Annotation quality|pair-distance ties panel-mix judge-order
+align|Preference objectives|length-bias reference-age
+rl|Rewards & verification|rl-density visual-reward checker-gap monitor-shift reward-drift
+rl|Policy training|rl-reach rollout-mix sim-transfer task-order delegation stopping
+inference|Reasoning & cost|thinking-language budget trace-translate image-budget tool-switch
+inference|Context & agents|conversation context stale-facts parallel-check cache-cost persona-drift retrieval
+eval|Behavior & reliability|faithfulness order deadlines agreement abstention clarity
+eval|Measurement quality|code-tests judge stage-attribution next-batch audit-budget cross-modal-judge language-leak longitudinal release-gate

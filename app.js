@@ -8,7 +8,7 @@ const topic = tools.querySelector('select')
 let kind
 function switchList(type) {
   search.value = ''
-  const values = questions.filter(p => (type==='all'||p.dataset.collection === type) && selection.every(k=>paths.get(p).includes(k))).map(p => p.dataset.kind)
+  const values = questions.filter(p => (type==='all'||p.dataset.collection === type) && (!chosenArea||p.dataset.area===chosenArea) && selection.every(k=>paths.get(p).includes(k))).map(p => p.dataset.kind)
   topic.replaceChildren(new Option(type === 'lab' ? 'All sources' : 'All topics', ''))
   for (const value of [...new Set(values)].sort()) topic.add(new Option(value,value))
   filter(type)
@@ -19,14 +19,14 @@ function filter(type) {
   const words = search.value.toLowerCase().trim().split(/\s+/)
   buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.type === kind))
   buttons.forEach(b=>{
-    const n=questions.filter(q=>(b.dataset.type==='all'||q.dataset.collection===b.dataset.type)&&selection.every(k=>paths.get(q).includes(k))).length
+    const n=questions.filter(q=>(b.dataset.type==='all'||q.dataset.collection===b.dataset.type)&&(!chosenArea||q.dataset.area===chosenArea)&&selection.every(k=>paths.get(q).includes(k))).length
     b.querySelector('small').textContent=n
     b.disabled=!n
   })
   let count = 0
   for (const item of questions) {
-    const text = item.textContent.toLowerCase()
-    item.hidden = !selection.every(k=>paths.get(item).includes(k)) || (kind!=='all' && item.dataset.collection !== kind) || (topic.value && item.dataset.kind !== topic.value) || !words.every(w => text.includes(w))
+    const text = (item.textContent+' '+item.dataset.kind).toLowerCase()
+    item.hidden = (chosenArea && item.dataset.area!==chosenArea) || !selection.every(k=>paths.get(item).includes(k)) || (kind!=='all' && item.dataset.collection !== kind) || (topic.value && item.dataset.kind !== topic.value) || !words.every(w => text.includes(w))
     if (!item.hidden) count++
     if (item.hidden && location.hash === '#' + item.id) history.replaceState(null,'',location.pathname+location.search)
   }
@@ -58,7 +58,8 @@ const reset = atlas.querySelector('#reset')
 const paths = new Map(questions.map(q => [q, q.dataset.path.split(' ')]))
 const mobile = matchMedia('(max-width:850px)')
 let selection = []
-const matching = route => questions.filter(q => route.every(k => paths.get(q).includes(k)))
+const allMatching = route => questions.filter(q => route.every(k => paths.get(q).includes(k)))
+const matching = route => allMatching(route).filter(q=>!chosenArea||q.dataset.area===chosenArea)
 const palette = ['#955324','#995c27','#8c5830','#355e84','#365781','#6c4976','#79496b','#884762','#28626d','#235868']
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 function enter(node, distance=5){
@@ -116,15 +117,15 @@ const bands=draw(svg,'g',{class:'bands'})
 const arcs=[]
 // Allocate a separate port on each stage for every shared group of questions.
 function port(i,j){
-  const neighbors=keys.map((_,n)=>(i+keys.length-n)%keys.length).filter(n=>n!==i&&matching([keys[i],keys[n]]).length)
-  const weights=neighbors.map(n=>Math.sqrt(matching([keys[i],keys[n]]).length))
+  const neighbors=keys.map((_,n)=>(i+keys.length-n)%keys.length).filter(n=>n!==i&&allMatching([keys[i],keys[n]]).length)
+  const weights=neighbors.map(n=>Math.sqrt(allMatching([keys[i],keys[n]]).length))
   const sum=list=>list.reduce((a,b)=>a+b,0)
   const n=neighbors.indexOf(j)
   const start=i-.42+.84*sum(weights.slice(0,n))/sum(weights)
   return [start+.008,start+.84*weights[n]/sum(weights)-.008]
 }
 keys.forEach((a,i)=>keys.slice(i+1).forEach(b=>{
-  const j=keys.indexOf(b),pair=[a,b],count=matching(pair).length
+  const j=keys.indexOf(b),pair=[a,b],count=allMatching(pair).length
   if(!count)return
   const [u,v]=port(i,j),[w,x]=port(j,i)
   const grad=draw(defs,'linearGradient',{id:'g'+i+j,gradientUnits:'userSpaceOnUse',x1:point(angle(i),178)[0],y1:point(angle(i),178)[1],x2:point(angle(j),178)[0],y2:point(angle(j),178)[1]})
@@ -191,7 +192,7 @@ hubPhase.setAttribute('fill','#855d2a')
 draw(center,'path',{d:'M303 351h34',stroke:'#bf9b61'})
 const dots=keys.map((k,i)=>{
   const group=draw(process,'g',{class:'sector',color:color(k)})
-  const total=matching([k]).length
+  const total=allMatching([k]).length
   activate(group,stages[k][0]+', '+total+' questions',()=>select(selection.length===1&&selection[0]===k?[]:[k]))
   draw(group,'path',{d:'M'+polar(i-.45,184)+' A184 184 0 0 1 '+polar(i+.45,184),stroke:'currentColor','stroke-width':9,fill:'none',class:'rim'})
   const d='M'+polar(i-.485,118)+' A118 118 0 0 1 '+polar(i+.348,118)+' L'+polar(i+.474,152)+' L'+polar(i+.348,187)+' A187 187 0 0 0 '+polar(i-.485,187)+' L'+polar(i-.36,152)+'Z'
@@ -221,6 +222,9 @@ const dots=keys.map((k,i)=>{
 })
 const modeButtons=[document.querySelector('#loop'),document.querySelector('#network')]
 function setMode(network){
+  document.querySelector('#introText').textContent='Explore 20 research areas and 100 questions across the training loop.'
+  atlas.classList.remove('overview')
+  document.querySelector('#overview').setAttribute('aria-pressed','false')
   atlas.classList.toggle('network',network)
   modeButtons.forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===network))
   atlas.querySelector('.legend').textContent=network?'Select a ribbon to see questions shared by two stages. The dots mark individual questions at their primary stage.':'Start at Data and follow the loop clockwise. Select a stage to filter the collection or a dot to read a question.'
@@ -254,7 +258,7 @@ function highlight(route){
   hubPhase.textContent=['PREPARATION','PREPARATION','DESIGN','PRE-TRAIN','REFINE','POST-TRAIN','POST-TRAIN','POST-TRAIN','SERVE','FEEDBACK'][i]
   hubName.textContent=i===2?'Architecture':names[i]
   hubName.setAttribute('font-size',hubName.textContent.length>9?22:27)
-  hubCount.textContent=matching([k]).length+' questions'
+  hubCount.textContent=allMatching([k]).length+' questions'
   dots.forEach((dot,n)=>dot.classList.toggle('active',n===i))
   for(const {path,pair} of arcs){
     const lit=route.every(k=>pair.includes(k))
@@ -295,10 +299,14 @@ function show(q){
   next.onclick=()=>show(group[(pos+1)%group.length])
   for(const {path,pair} of arcs)path.classList.toggle('trace',pair.every(k=>route.includes(k)))
   highlight(selection)
+  paintOverview()
 }
-function select(route, update=true){
+function select(route, update=true, area=''){
+  chosenArea=area
+  sectionTitle.textContent=area||route.map(k=>stages[k][0]).join(' × ')||'Research questions'
+  document.querySelector('.note').hidden=Boolean(route.length)
   selection = route
-  if(update) history.pushState(null,'',location.pathname+(route.length?'?stage='+route.join(','):''))
+  if(update) history.pushState(null,'',location.pathname+(area?'?area='+slug(area):route.length?'?stage='+route.join(','):''))
   highlight(route)
   const pool=matching(route)
   show(pool.find(q=>paths.get(q)[0]===route[0])||pool[0])
@@ -333,7 +341,7 @@ function select(route, update=true){
     insight.append(jump)
   }
   switchList('all')
-  if(update && mobile.matches && !panel.contains(document.activeElement)) panel.scrollIntoView({block:'nearest'})
+  if(update && !atlas.classList.contains('overview') && mobile.matches && !panel.contains(document.activeElement)) panel.scrollIntoView({block:'nearest'})
 }
 for(const [id,delta] of [['back',-1],['forward',1]]){
   document.getElementById(id).onclick=()=>select([keys[(keys.indexOf(current)+delta+keys.length)%keys.length]])
@@ -342,16 +350,175 @@ document.querySelector('#step').onclick=()=>select([current])
 reset.onclick=()=>select([])
 atlas.hidden=false
 
+const overview=document.querySelector('#overview')
+const spread=atlas.querySelector('.spread')
+const topics=atlas.querySelector('.topics')
+const branches=atlas.querySelector('.branches')
+const spotlight=atlas.querySelector('.spotlight')
+const pop=make(spread,'div','dotPreview')
+pop.hidden=true
+function tooltip(el,q){
+  if(overviewNarrow.matches)return
+  pop.textContent=titleOf(q)
+  pop.hidden=false
+  const box=el.getBoundingClientRect(), parent=spread.getBoundingClientRect()
+  pop.style.top=(box.top-parent.top-pop.offsetHeight-3)+'px'
+  pop.style.left=Math.max(0,Math.min(parent.width-pop.offsetWidth,box.left-parent.left-pop.offsetWidth/2+5))+'px'
+}
+const sectionTitle=document.querySelector('.listTitle')
+const areas=[...new Set(questions.map(q=>q.dataset.area))]
+const members = area => questions.filter(q=>q.dataset.area===area)
+const stageOf = q=>paths.get(q)[0]
+const slug = area=>area.toLowerCase().replace(/[^a-z]+/g,'-')
+let chosenArea=''
+const areaGroups=[]
+const wires=[]
+const overviewNarrow=matchMedia('(max-width:980px)')
+function make(parent,tag,cls,label){
+  const node=document.createElement(tag)
+  node.className=cls
+  if(label)node.textContent=label
+  parent.append(node)
+  return node
+}
+const caption=make(spotlight,'div','caption')
+const example=make(spotlight,'a','example')
+const readArea=make(spotlight,'a','readArea')
+readArea.href='#catalog'
+function preview(q){
+  const area=q.dataset.area
+  caption.textContent=area+' · '+members(area).length+' questions'
+  example.textContent=titleOf(q)+' ↗'
+  example.href='#'+q.id
+  example.onclick=()=>{if(q.hidden)select([]);q.open=true}
+  readArea.textContent=chosenArea?'See this area ↓':'Explore this area ↓'
+  readArea.onclick=e=>{
+    e.preventDefault()
+    select([stageOf(q)],true,area)
+    document.querySelector('#catalog').scrollIntoView()
+  }
+}
+function light(pool){
+  const primary=stageOf(pool[0])
+  const linked=new Set(pool.flatMap(q=>paths.get(q)))
+  dots.forEach((g,i)=>g.classList.toggle('related',linked.has(keys[i])&&keys[i]!==primary))
+  areaGroups.forEach(({node,stage})=>node.classList.toggle('direct',stage===primary))
+  wires.forEach(({path,stage})=>{
+    path.classList.toggle('hot',stage===primary)
+    path.classList.toggle('linked',linked.has(stage)&&stage!==primary)
+  })
+  highlight([primary])
+}
+function paintOverview(){
+  if(!atlas.classList.contains('overview'))return
+  const pool=matching(selection)
+  let q=questions.find(item=>item.id===panel.dataset.question)
+  if(!pool.includes(q))q=pool[0]
+  preview(q)
+  const focus=selection[0]||stageOf(q)
+  areaGroups.forEach(({node,stage})=>{
+    node.classList.toggle('visible',stage===focus)
+    node.querySelectorAll('.topic').forEach(b=>b.setAttribute('aria-pressed',b.dataset.name===chosenArea))
+  })
+  for(const btn of topics.querySelectorAll('.seed')){
+    const picked=btn.dataset.id===q.id
+    btn.classList.toggle('picked',picked)
+    btn.classList.toggle('outside',!pool.includes(document.getElementById(btn.dataset.id)))
+  }
+  light(chosenArea?members(chosenArea):[q])
+  highlight([focus])
+  readArea.textContent=selection.length?'See '+pool.length+' questions ↓':'Explore this area ↓'
+  if(selection.length)readArea.onclick=null
+}
+function geometry(){
+  if(!atlas.classList.contains('overview')) return
+  const intro=overviewNarrow.matches ? 'Choose a stage to see its research areas. Tap a dot to explore a question.' : 'Explore 20 research areas. Each dot represents one question. Dashed lines show the other stages it touches.'
+  const heading=document.querySelector('#introText')
+  if(heading.textContent!==intro)heading.textContent=intro
+  if(overviewNarrow.matches)return
+  const bounds=spread.getBoundingClientRect()
+  const transform=svg.getScreenCTM()
+  if(!transform)return
+  for(const {node,path,stage,pin} of wires){
+    const box=node.getBoundingClientRect()
+    const i=keys.indexOf(stage)
+    const right=i<5
+    const [x,y]=point(angle(i),197)
+    const start=new DOMPoint(x,y).matrixTransform(transform)
+    const sx=start.x-bounds.left,sy=start.y-bounds.top
+    const ex=(right?box.left:box.right)-bounds.left,ey=box.top-bounds.top+box.height/2
+    const bend=(ex-sx)*.58
+    pin.setAttribute('cx',sx)
+    pin.setAttribute('cy',sy)
+    path.setAttribute('d','M'+sx+','+sy+' C'+(sx+bend)+','+sy+' '+(ex-bend*.38)+','+ey+' '+ex+','+ey)
+  }
+}
+keys.forEach((k,i)=>{
+  const right=i<5
+  const node=make(topics,'div','cluster '+(right?'east':'west'))
+  areaGroups.push({stage:k,node})
+  node.style.setProperty('--tone',color(k))
+  node.style.setProperty('--row',(right?i:9-i)+1)
+  const header=make(node,'button','groupTitle',String(i+1).padStart(2,'0')+'   '+stages[k][0])
+  header.onclick=()=>select([k])
+  const path=draw(branches,'path',{stroke:color(k),fill:'none'})
+  const pin=draw(branches,'circle',{r:3,fill:color(k)})
+  wires.push({node,path,stage:k,pin})
+  for(const area of areas.filter(a=>stageOf(members(a)[0])===k)){
+    const row=make(node,'div','areaRow')
+    const pool=members(area)
+    const button=make(row,'button','topic',area)
+    button.dataset.name=area
+    button.setAttribute('aria-label',area+', '+pool.length+' questions')
+    button.onclick=()=>{
+      select([k],true,chosenArea===area?'':area)
+      spotlight.scrollIntoView({block:'nearest'})
+    }
+    button.onfocus=button.onmouseenter=()=>{light(pool);preview(pool[0])}
+    button.onblur=button.onmouseleave=paintOverview
+    const seeds=make(row,'div','seeds')
+    for(const q of pool){
+      const seed=make(seeds,'button','seed')
+      seed.dataset.id=q.id
+      seed.setAttribute('aria-label',titleOf(q))
+      seed.onmouseenter=seed.onfocus=()=>{light([q]);preview(q);tooltip(seed,q)}
+      seed.onmouseleave=seed.onblur=()=>{pop.hidden=true;paintOverview()}
+      seed.onclick=()=>{
+        pop.hidden=true
+        select([k],true,area)
+        show(q)
+        spotlight.scrollIntoView({block:'nearest'})
+      }
+    }
+  }
+})
+new ResizeObserver(geometry).observe(spread)
+function openMap(){
+  atlas.classList.remove('network')
+  atlas.classList.add('overview')
+  overview.setAttribute('aria-pressed','true')
+  modeButtons.forEach(b=>b.setAttribute('aria-pressed','false'))
+  paintOverview()
+  geometry()
+}
+overview.onclick=openMap
+
 function restore(){
+  const area=areas.find(a=>slug(a)===new URLSearchParams(location.search).get('area'))
+
   const route = [...new Set((new URLSearchParams(location.search).get('stage')||'').split(',').filter(k=>keys.includes(k)))].slice(0,2)
   if(route.length===2)setMode(true)
-  select(matching(route).length ? route : [],false)
+
+  if(area)select([stageOf(members(area)[0])],false,area)
+  else select(allMatching(route).length ? route : [],false)
+  if(area)openMap()
   reveal()
 }
 window.addEventListener('popstate',restore)
 window.addEventListener('hashchange',reveal)
 
 restore()
+if(selection.length<2)openMap()
 for (const item of questions) {
   item.ontoggle = () => {
     if(item.open && !item.hidden)show(item)
