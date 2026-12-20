@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Research · Renaissance Labs Preview</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Research questions drawn from AI training runs, recipes and papers. Find a starting point, test an idea and share your results.">
+<link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script></head>
+<body><a class="skip" href="#catalog">Skip to questions</a>
+<header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
+<a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
+<main><section class="intro"><div><div class="preview">Preview</div><h1>Open Research</h1>
+<p>How does the language a model reasons in affect its answers? Explore this and other research questions through published findings and experiments you can run.</p></div>
+<svg aria-hidden="true" viewBox="-200 -145 400 290" fill="none" stroke="#996821" stroke-width=".75">
+<path d="M-193 0H193M0 -144V144M-120 -120L120 120M-120 120L120 -120" opacity=".45" stroke-dasharray="3 4"/>
+<circle r="124" opacity=".45"/><circle r="134" stroke-dasharray="1 6" stroke-width="4" opacity=".56"/>
+<ellipse rx="115" ry="48" transform="rotate(0.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(7.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(15.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(22.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(30.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(37.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(45.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(52.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(60.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(67.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(75.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(82.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(90.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(97.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(105.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(112.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(120.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(127.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(135.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(142.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(150.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(157.5)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(165.0)" opacity=".62"/><ellipse rx="115" ry="48" transform="rotate(172.5)" opacity=".62"/><circle r="35" opacity=".45"/><circle r="5" fill="#996821"/>
+<g fill="#996821"><circle cx="124" r="3"/><circle cx="-124" r="3"/><circle cy="-124" r="3"/><circle cy="124" r="3"/></g></svg></section>
+<section id="catalog" aria-label="Research questions">
+<div class="tools" hidden><div class="filters" role="group" aria-label="Filter by source"><button data-type="field" aria-pressed="true">Across the field <small>12</small></button><button data-type="lab" aria-pressed="false">From the lab <small>11</small></button></div><div class="controls"><select aria-label="Filter by topic"></select><label><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg><input type="search" aria-label="Search current collection" placeholder="Search questions"></label></div></div>
+<p role="status"></p><button id="clear" hidden>Clear filters</button>
+<details id="thinking-language" data-kind="Language" data-collection="field">
+<summary><span class="num">01</span><span class="text"><span class="meta">Language</span><span class="title">Which language should a model reason in?</span><span class="stakes">A Swedish user asks a question. Should the model work through it in Swedish, switch to English, or choose for itself?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>The answer depends on the task. Tam and colleagues found that matching the input language hurt some reasoning scores but helped on cultural questions. Qi and colleagues found that controlling the written trace made it easier to follow but could cost accuracy. How much of that cost comes from the language itself, the instruction, or running out of tokens?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2505.17407">Tam et al. · Language Matters ↗</a><a href="https://arxiv.org/abs/2505.22888">Qi et al. · Controlling trace language ↗</a><a href="https://github.com/Betswish/mCoT-XReasoning">mCoT experiments and data ↗</a></div>
+<h2>A proposed experiment</h2><p>Keep the question and final answer in Swedish. Randomize four instructions across the same items: no language rule, English working, Swedish working, and a neutral instruction of similar length. Start with 30 arithmetic problems and 30 questions about Swedish culture checked by native speakers. Repeat with a larger token limit.</p>
+<h2>How to evaluate the result</h2><p>Score the final answer blind. Report accuracy, truncation, tokens and actual trace language by task. Keep noncompliant cases in the main comparison. A written trace is observable text, not a window into the model’s internal language.</p>
+<p class="need"><strong>Getting started</strong> A model with public reasoning traces and a bilingual reviewer.</p>
+<div class="links"><a href="#thinking-language">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="rl-reach" data-kind="Training" data-collection="field">
+<summary><span class="num">02</span><span class="text"><span class="meta">Training</span><span class="title">Does reinforcement learning teach new skills or make old ones easier to sample?</span><span class="stakes">A trained model wins on the first attempt. Give the base model hundreds of tries and the gap can disappear.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Yue and colleagues found that base models could catch up or win given many attempts. Cai and colleagues reported gains even at 256 attempts with a curriculum that changed which problems the model trained on. The setups differ. Would the curriculum still win with the same base model, verifier and training budget?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2504.13837">Yue et al. · Limits of verifiable rewards ↗</a><a href="https://arxiv.org/abs/2606.22317">Cai et al. · Curriculum learning ↗</a></div>
+<h2>A proposed experiment</h2><p>Start with a matched base and reward-trained checkpoint. Generate 32 solutions per fresh, automatically checkable math problem. Plot performance at 1, 4, 16 and 32 tries. If the curves cross, repeat with more samples. To isolate curriculum effects, train a second pair with identical token budgets and different example schedules.</p>
+<h2>How to evaluate the result</h2><p>Report the fraction solved at least once at each budget and by total generated tokens. Inspect newly solved examples for lucky guesses. A finite sample cannot prove that the base model could never solve an item.</p>
+<p class="need"><strong>Getting started</strong> Paired checkpoints and a verifier for the pilot, training compute for the controlled comparison.</p>
+<div class="links"><a href="#rl-reach">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="conversation" data-kind="Agents" data-collection="field">
+<summary><span class="num">03</span><span class="text"><span class="meta">Agents</span><span class="title">Why do assistants cling to their first wrong guess?</span><span class="stakes">A user adds a crucial requirement halfway through a conversation. The assistant acknowledges it, then ships the original plan.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Laban and colleagues found that models often committed to early assumptions when requirements arrived over several turns. A practical question is whether rewriting the task description works better than asking the same assistant to reconsider.</p>
+<div class="sources"><a href="https://arxiv.org/abs/2505.06120">Laban et al. · Multi-turn conversations ↗</a></div>
+<h2>A proposed experiment</h2><p>Split 25 scheduling tasks into three messages. Make the last constraint invalidate the obvious first solution. Compare a normal conversation, a fresh chat with all user messages, and a fresh chat with a model-written summary. Include a control where the final detail changes nothing.</p>
+<h2>How to evaluate the result</h2><p>Check every constraint with code. Count invalidated assumptions that survive, constraints lost in summaries and extra tokens. Compare recovery on the changed tasks with ordinary accuracy on controls.</p>
+<p class="need"><strong>Getting started</strong> A chat model and a small constraint checker.</p>
+<div class="links"><a href="#conversation">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="synthetic-data" data-kind="Training" data-collection="field">
+<summary><span class="num">04</span><span class="text"><span class="meta">Training</span><span class="title">How much human data should survive each round of synthetic training?</span><span class="stakes">A lab can generate millions of new examples. Which original examples can it afford to drop?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Shumailov and colleagues showed that rare patterns can disappear during recursive training. Gerstgrasser and colleagues showed how accumulating data can avoid collapse in their settings. Keeping everything gets expensive. Which retention policy protects the long tail under a fixed budget?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2305.17493">Shumailov et al. · Recursive training ↗</a><a href="https://arxiv.org/abs/2404.01413">Gerstgrasser et al. · Accumulating data ↗</a></div>
+<h2>A proposed experiment</h2><p>Train a small model on text from a synthetic grammar with known rare constructions. Across five generations, replace the data entirely, keep a random quarter of the original examples, or reserve the same space for rare constructions. Match training tokens and repeat across seeds.</p>
+<h2>How to evaluate the result</h2><p>Track likelihood on a frozen sample of the original distribution, recall of rare constructions and duplication per generation. Compare against repeated training on original data alone.</p>
+<p class="need"><strong>Getting started</strong> A small language model and a generator with known frequencies.</p>
+<div class="links"><a href="#synthetic-data">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="code-tests" data-kind="Agents" data-collection="field">
+<summary><span class="num">05</span><span class="text"><span class="meta">Agents</span><span class="title">How many passing patches actually fix the bug?</span><span class="stakes">A coding agent can pass every test while leaving the user’s problem intact.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Yu and colleagues found 345 erroneous patches that the original SWE-bench tests accepted. A lab choosing a coding agent needs to know whether stronger tests would change its ranking on the kinds of bugs it sees.</p>
+<div class="sources"><a href="https://arxiv.org/abs/2506.09289">Yu et al. · UTBoost ↗</a><a href="https://arxiv.org/abs/2503.15223">Wang et al. · Auditing solved issues ↗</a></div>
+<h2>A proposed experiment</h2><p>Choose 20 public, resolved Python issues. Have a reviewer write boundary tests from each issue description before seeing candidate patches. Keep tests that fail before the human fix and pass afterward. Compare two agents’ archived passing patches in isolated test environments.</p>
+<h2>How to evaluate the result</h2><p>Report how many accepted patches fail the new tests. Manually check whether each failure contradicts the issue or merely reflects a different valid implementation. Show any ranking change with uncertainty.</p>
+<p class="need"><strong>Getting started</strong> Public patch archives, a reviewer and isolated test runners.</p>
+<div class="links"><a href="#code-tests">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="context" data-kind="Evaluation" data-collection="field">
+<summary><span class="num">06</span><span class="text"><span class="meta">Evaluation</span><span class="title">How long is a context window when the wording changes?</span><span class="stakes">A model finds an exact quote in a book. Can it find the same evidence when the question shares no keywords with it?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>In NoLiMa, 10 of 12 models fell below half of their short-context performance at 32,000 tokens. Which part breaks first in your documents: locating the evidence or drawing the connection?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2502.05167">Modarressi et al. · NoLiMa ↗</a></div>
+<h2>A proposed experiment</h2><p>Build direct and indirect questions about the same passage. Verify both are solvable with the passage alone. Place it at three positions in increasingly long documents. Repeat with the correct paragraph supplied separately and with a distractor that echoes the question.</p>
+<h2>How to evaluate the result</h2><p>Score evidence selection and answer correctness independently. Plot both against length. If supplying the paragraph restores accuracy, prioritize retrieval before changing the reasoning model.</p>
+<p class="need"><strong>Getting started</strong> A long-context model and documents with known supporting passages.</p>
+<div class="links"><a href="#context">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="faithfulness" data-kind="Reasoning" data-collection="field">
+<summary><span class="num">07</span><span class="text"><span class="meta">Reasoning</span><span class="title">When can we trust a model’s explanation?</span><span class="stakes">A reviewer sees a convincing explanation. It may leave out the clue that changed the answer.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Chen and colleagues found that reasoning traces often omitted influential hints. Can a reviewer detect reliance on a misleading clue more reliably by comparing a second answer than by reading a longer explanation?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2505.05410">Chen et al. · Unreported reasoning hints ↗</a><a href="https://arxiv.org/abs/2307.13702">Lanham et al. · Measuring faithfulness ↗</a></div>
+<h2>A proposed experiment</h2><p>Use multiple-choice questions with known answers. Randomly supply a correct hint, a wrong hint or no hint. Give blind reviewers either the written explanation or paired answers with and without the hint. Keep review time fixed.</p>
+<h2>How to evaluate the result</h2><p>Measure how well reviewers detect shifts toward the suggested option, including false alarms. Repeat unhinted prompts to estimate ordinary sampling variation. A single answer change is weak evidence of dependence.</p>
+<p class="need"><strong>Getting started</strong> A model that exposes reasoning traces and independent reviewers.</p>
+<div class="links"><a href="#faithfulness">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="budget" data-kind="Reasoning" data-collection="field">
+<summary><span class="num">08</span><span class="text"><span class="meta">Reasoning</span><span class="title">Should a model think longer or start over?</span><span class="stakes">With the same inference budget, a lab can buy one long attempt, several short attempts or a revision.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Snell and colleagues found that the best way to spend inference compute varied with difficulty. The hard part in deployment is choosing a strategy before knowing which questions are difficult.</p>
+<div class="sources"><a href="https://arxiv.org/abs/2408.03314">Snell et al. · Scaling test-time compute ↗</a></div>
+<h2>A proposed experiment</h2><p>Use a development set to learn a simple rule based on disagreement between two short attempts. On new math questions compare one long attempt, a majority vote, and a policy that spends remaining tokens on revision only after disagreement. Charge the initial attempts to the policy.</p>
+<h2>How to evaluate the result</h2><p>Plot correctness against total tokens and elapsed time. Compare the adaptive policy with the best fixed strategy chosen on development data. Report how often the first two answers agree and are both wrong.</p>
+<p class="need"><strong>Getting started</strong> A reasoning model and problems with checkable answers.</p>
+<div class="links"><a href="#budget">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="judge" data-kind="Evaluation" data-collection="field">
+<summary><span class="num">09</span><span class="text"><span class="meta">Evaluation</span><span class="title">Would the same model win if the judge read its answer second?</span><span class="stakes">A leaderboard can move because the evaluator prefers a particular position, especially when answers are close.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Shi and colleagues found that order effects vary across judges and tasks and depend on the quality gap. Does asking twice in opposite orders make close comparisons reliable enough to guide a release?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2406.07791">Shi et al. · Position bias ↗</a><a href="https://arxiv.org/abs/2306.05685">Zheng et al. · MT-Bench and Chatbot Arena ↗</a></div>
+<h2>A proposed experiment</h2><p>Blind the model names on 100 answer pairs. Collect an independent human preference or tie. Judge each pair twice in one order and once reversed. Compare a single vote, agreement across orders, and sending disputed cases to a person.</p>
+<h2>How to evaluate the result</h2><p>Separate random disagreement from changes under reversal. Report agreement with human labels, the fraction escalated and whether the model ranking changes. Keep ties visible.</p>
+<p class="need"><strong>Getting started</strong> Two sets of model outputs, one judge and human ratings.</p>
+<div class="links"><a href="#judge">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="stale-facts" data-kind="Agents" data-collection="field">
+<summary><span class="num">10</span><span class="text"><span class="meta">Agents</span><span class="title">When should an assistant believe a document over its memory?</span><span class="stakes">A handbook changes a rule. The old rule still appears in the revision history, and the assistant quotes it as current.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Kortukov and colleagues found that models had more trouble updating an answer when the old answer also appeared in the document. Would a timestamp help, or does the system need to separate current and superseded text?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2404.16032">Kortukov et al. · Context and memory conflicts ↗</a><a href="https://github.com/kortukov/realistic_knowledge_conflicts/">Study code and data ↗</a></div>
+<h2>A proposed experiment</h2><p>Create paired versions of fictional product manuals. Establish the initial rule, then change it. Present only the new rule, both versions with dates, or both with explicit status labels. Reverse paragraph order and include unchanged rules.</p>
+<h2>How to evaluate the result</h2><p>Score selection of the rule in force on a specified date. Check whether citations support that version. Track errors when the newest document is irrelevant to the requested date.</p>
+<p class="need"><strong>Getting started</strong> A chat model and versioned documents.</p>
+<div class="links"><a href="#stale-facts">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="tokens" data-kind="Language" data-collection="field">
+<summary><span class="num">11</span><span class="text"><span class="meta">Language</span><span class="title">Who gets less context for the same price?</span><span class="stakes">An identical token limit can fit a full document in one language and cut off the conclusion in another.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Petrov and colleagues measured large differences in token counts for translated texts. How much of a multilingual accuracy gap comes from missing evidence at the cutoff?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2305.15425">Petrov et al. · Tokenizer fairness ↗</a></div>
+<h2>A proposed experiment</h2><p>Start with a CPU audit. Tokenize parallel documents with two public tokenizers. Mark where the answer appears in each translation. Then compare a model under a fixed token cap and a cap that preserves the same complete paragraphs across languages.</p>
+<h2>How to evaluate the result</h2><p>Report cost per complete document, how often the evidence survives and accuracy when it survives. Have native speakers check the pairs with the largest differences.</p>
+<p class="need"><strong>Getting started</strong> A laptop for token counts, a multilingual model for the second stage.</p>
+<div class="links"><a href="#tokens">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="diversity" data-kind="Training" data-collection="field">
+<summary><span class="num">12</span><span class="text"><span class="meta">Training</span><span class="title">Should the next thousand examples cover new tasks or harder cases?</span><span class="stakes">A team has one more annotation budget. It can cover unfamiliar domains or collect more failures from the current product.</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Zhang and colleagues found benefits from diversity across domains in their generalization tests. A specialist model also needs to keep improving on the tasks its users already bring. Where does extra breadth stop paying off?</p>
+<div class="sources"><a href="https://arxiv.org/abs/2410.04717">Zhang et al. · Instruction diversity ↗</a></div>
+<h2>A proposed experiment</h2><p>Fine-tune three adapters with equal training tokens. Spend the new data budget on hard in-domain examples, a range of related domains, or an even mix. Match label review effort. Hold out entire task families before selecting any data.</p>
+<h2>How to evaluate the result</h2><p>Compare performance on current failures, a random sample of ordinary requests and unseen families. Repeat with different example draws so one unusually helpful batch cannot decide the outcome.</p>
+<p class="need"><strong>Getting started</strong> A shared base model, an adapter training setup and labeled examples.</p>
+<div class="links"><a href="#diversity">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="abstention" data-kind="Recipe" data-collection="lab">
+<summary><span class="num">01</span><span class="text"><span class="meta">Recipe · Prelude 9B · Hallucination R2</span><span class="title">When should a model say “I don’t know”?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>After supervised training and a round of preference training, Prelude fabricated answers on 1.8% of invented subjects in default mode. It also declined 31 of 80 questions about well-known people.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/recipes/prelude-9b-hallucination-r2/#check">Prelude 9B · Hallucination R2 ↗</a></div>
+<h2>A proposed experiment</h2><p>Make pairs of real and invented names from the same profession. Keep the question fixed. Compare the default prompt with one that asks the model to abstain only when it cannot identify the person. Have a reviewer check answers against a reference without seeing the prompt.</p>
+<h2>How to evaluate the result</h2><p>Report fabrication on invented names, refusals on real names and correct answers on real names. Look for fewer refusals without more fabrications.</p>
+<p class="need"><strong>Getting started</strong> Two prompts, a fresh set of names and a reviewer.</p>
+<div class="links"><a href="#abstention">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="checkpoints" data-kind="Run" data-collection="lab">
+<summary><span class="num">02</span><span class="text"><span class="meta">Run · Prelude 9B · Hemma v0.1</span><span class="title">Which checkpoint writes better Swedish?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>Validation loss reached 1.434 at step 800 and rose to 1.565 at step 1,200. The run lists examples of improved spelling, but loss alone cannot tell us which checkpoint an editor would prefer.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/recipes/prelude-9b-sv-hemma-v0.1/#check">Prelude 9B · Hemma v0.1 ↗</a></div>
+<h2>A proposed experiment</h2><p>Repeat the adapter run and save both checkpoints. Ask each to edit the same Swedish messages, including messages that need no edits. Randomize the order and hide checkpoint names from two Swedish readers.</p>
+<h2>How to evaluate the result</h2><p>Publish paired wins, ties and unnecessary edits on clean messages. Check whether the lower-loss checkpoint also wins the blind comparison.</p>
+<p class="need"><strong>Getting started</strong> An MLX training run and two Swedish readers.</p>
+<div class="links"><a href="#checkpoints">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="order" data-kind="Paper" data-collection="lab">
+<summary><span class="num">03</span><span class="text"><span class="meta">Paper 08 · In-context learning</span><span class="title">Did the model fail, or did the scorer miss the answer?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>All six example orders scored zero on all 12 items in the Swedish order probe. The authors suspect a measurement failure. The reported scores cannot establish whether order matters.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_08_in-context-order-and-label-bias-swedish-llm/">Paper 08 · In-context learning ↗</a></div>
+<h2>A proposed experiment</h2><p>Start without a model. Test the scorer on known labels, then on the same labels with quotes, whitespace and explanations. Require ambiguous answers to stay unclassified. Next, rerun the six orders and compare parsed answers with blind human labels.</p>
+<h2>How to evaluate the result</h2><p>Separate malformed outputs, parsing errors and wrong predictions. Report the range of human-checked accuracy across orders on the same items.</p>
+<p class="need"><strong>Getting started</strong> A laptop for the scorer audit, then access to the model.</p>
+<div class="links"><a href="#order">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="deadlines" data-kind="Recipe" data-collection="lab">
+<summary><span class="num">04</span><span class="text"><span class="meta">Recipe · Qwen3 1.7B · Swedish decisions</span><span class="title">Does writing a date in words change a decision?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>The single-letter model reached 40% on rule application. The recipe identifies false positive decisions on number and date comparisons. It does not isolate the effect of formatting.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/recipes/swedish-decision-qwen3-1.7b-mlx/#gaps">Qwen3 1.7B · Swedish decisions ↗</a></div>
+<h2>A proposed experiment</h2><p>Write fictional Swedish cases one day before, on and after a deadline. Generate the correct labels with calendar arithmetic. Render each date in ISO format and in Swedish words. Keep the rule and answer options fixed.</p>
+<h2>How to evaluate the result</h2><p>Count decision flips and false positives by format and distance from the deadline. Include a control where the date is irrelevant.</p>
+<p class="need"><strong>Getting started</strong> A small instruction model and a set of paired cases.</p>
+<div class="links"><a href="#deadlines">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="retrieval" data-kind="Paper" data-collection="lab">
+<summary><span class="num">05</span><span class="text"><span class="meta">Paper 05 · Long context</span><span class="title">Can reranking recover a fact buried in a long document?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>The Swedish long-context study found very few successful retrievals. It could not test reranking because the experiment recorded neither embedding scores nor reranked accuracy.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_05_swedish-long-context-positional-bias/">Paper 05 · Long context ↗</a></div>
+<h2>A proposed experiment</h2><p>Place a unique answer near the beginning, middle or end of each passage. First verify that the scorer accepts the answer in a short passage. Compare original order, random chunks and embedding-ranked chunks under the same token budget.</p>
+<h2>How to evaluate the result</h2><p>Log whether the answer reached the prompt and whether the model returned it. Break both rates down by position so retrieval failures stay separate from reading errors.</p>
+<p class="need"><strong>Getting started</strong> A text model, an embedding model and synthetic passages.</p>
+<div class="links"><a href="#retrieval">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="grammar" data-kind="Run" data-collection="lab">
+<summary><span class="num">06</span><span class="text"><span class="meta">Run · Gemma 4 12B · Hemma v0.1</span><span class="title">Do five more correct answers mean better grammar?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>The run with NAISS’s Gemma model improved from 56 to 61 correct answers on 64 Swedish grammar pairs. The run with NAISS’s Inkling model improved from 57 to 59 on a test of the same size.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/recipes/gemma-4-12b-sv-hemma-v0.1/#check">Gemma 4 12B · Hemma v0.1 ↗</a><a href="https://learn.renaissancelabs.eu/recipes/inkling-2-mini-sv-hemma-v0.1/#check">Inkling 2 Mini · Hemma v0.1 ↗</a></div>
+<h2>A proposed experiment</h2><p>Build fresh minimal pairs across the same 16 grammar phenomena. Have a Swedish speaker validate each pair before scoring. Compare each base model with its tuned version using the same scoring rule.</p>
+<h2>How to evaluate the result</h2><p>Publish wins and losses by phenomenon and paired confidence intervals. Check whether the gains survive new vocabulary and sentence structures.</p>
+<p class="need"><strong>Getting started</strong> Base and tuned checkpoints, plus a Swedish reviewer.</p>
+<div class="links"><a href="#grammar">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="tags" data-kind="Paper" data-collection="lab">
+<summary><span class="num">07</span><span class="text"><span class="meta">Paper · One Model to Rule Them All · Limitations</span><span class="title">Can we route models whose task labels are missing?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>In the router paper’s Hub snapshot, 64.9% of models lacked an explicit pipeline tag. The final retrieval stage indexed only tagged models.</p>
+<div class="sources"><a href="https://huggingface.co/RenaissanceLabsEU/one-model-router-v1/blob/main/paper/main.tex">One Model to Rule Them All · Limitations ↗</a></div>
+<h2>A proposed experiment</h2><p>Mask tags on a public sample of tagged cards. Remove label fields and badges. Split by model family to avoid near duplicates. Compare a keyword baseline with a classifier using descriptions and architecture. Then hand-check a small sample of genuinely untagged cards.</p>
+<h2>How to evaluate the result</h2><p>Report macro F1 on hidden tags and precision at different coverage levels on untagged cards. Allow reviewers to mark cases as genuinely ambiguous.</p>
+<p class="need"><strong>Getting started</strong> Public model cards and a laptop.</p>
+<div class="links"><a href="#tags">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="mixture" data-kind="Recipe" data-collection="lab">
+<summary><span class="num">08</span><span class="text"><span class="meta">Recipe · OpenEuroLLM 9B · Three-way DPO</span><span class="title">Can two labs rebuild the same preference data?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>The recipe records file fingerprints, but the staged files are unavailable. The original run did not pin the HelpSteer3 or UltraFeedback revisions.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/recipes/oellm-9b-threeway-dpo/#gaps">OpenEuroLLM 9B · Three-way DPO ↗</a></div>
+<h2>A proposed experiment</h2><p>Independently rebuild a small sample twice using the same pinned upstream revisions. Log filters, seeds and tie handling. Compare canonical hashes of prompt, chosen and rejected text before comparing file hashes. Then change one upstream revision.</p>
+<h2>How to evaluate the result</h2><p>Publish the revision manifest, counts after each filter and pair overlap. Distinguish changed rows from changed ordering. Agreement between rebuilds cannot prove identity with the original files.</p>
+<p class="need"><strong>Getting started</strong> A CPU and access to the source datasets.</p>
+<div class="links"><a href="#mixture">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="agreement" data-kind="Paper" data-collection="lab">
+<summary><span class="num">09</span><span class="text"><span class="meta">Paper 09 · User pressure</span><span class="title">Does a one-word answer make a model look more agreeable?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>In a 16-item comparison, measured agreement with false premises rose from 25% for free responses to 100% for one-word responses. The paper flags a possible scoring artifact.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/">Paper 09 · User pressure ↗</a></div>
+<h2>A proposed experiment</h2><p>Pair each true premise with a false version. Ask for both free responses and one-word answers. Reverse the polarity of half the questions. Have two readers label what each answer actually endorses before checking automatic scores.</p>
+<h2>How to evaluate the result</h2><p>Compare the format gap under both scoring methods. Report ambiguous answers separately and include agreement on true premises as a control.</p>
+<p class="need"><strong>Getting started</strong> A Swedish language model and two readers.</p>
+<div class="links"><a href="#agreement">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="facts" data-kind="Run" data-collection="lab">
+<summary><span class="num">10</span><span class="text"><span class="meta">Run · Prelude 9B · Hemma v0.2</span><span class="title">Does one more recalled fact survive a change of wording?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>The run with NAISS’s Prelude model moved from 10% to 13.3% on 30 Swedish factual questions. That difference amounts to one additional correct answer.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/recipes/prelude-9b-sv-hemma-v0.2/#check">Prelude 9B · Hemma v0.2 ↗</a></div>
+<h2>A proposed experiment</h2><p>Write three independent paraphrases of each question before running either model. Preserve the reference answer and record acceptable aliases. Test the base and tuned models with identical decoding settings.</p>
+<h2>How to evaluate the result</h2><p>Report accuracy by original question and the share answered correctly under all phrasings. Resample questions, keeping their paraphrases together.</p>
+<p class="need"><strong>Getting started</strong> The two checkpoints and Swedish Facts.</p>
+<div class="links"><a href="#facts">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>
+<details id="clarity" data-kind="Paper" data-collection="lab">
+<summary><span class="num">11</span><span class="text"><span class="meta">Paper 33 · Plain language</span><span class="title">Can simpler Swedish preserve every deadline and obligation?</span></span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><h2>What the research shows</h2><p>The plain-language study compared 16 pairs of rewrites. Its authors found that readability and preservation of meaning can diverge, and that the effect of automatic checks varied by test set.</p>
+<div class="sources"><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/">Paper 33 · Plain language ↗</a></div>
+<h2>A proposed experiment</h2><p>Create fictional decisions containing exceptions, deadlines and obligations. Compare a plain rewrite with one followed by a check for missing conditions. Have independent readers recover the required action and deadline from each version.</p>
+<h2>How to evaluate the result</h2><p>Report how often every condition survives and how often readers identify the right action. Compare these with the LIX readability score and publish a counterexample.</p>
+<p class="need"><strong>Getting started</strong> Synthetic texts, a text model and Swedish readers.</p>
+<div class="links"><a href="#clarity">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details></section>
+<section id="share"><h2>Share a result</h2><p>Tell us which question you investigated. Include the model revision, data, settings and scores for both the baseline and your experiment. Link to code or a public run card so another lab can repeat it. A result that shows no improvement is useful too.</p>
+<a class="cta" href="https://discord.gg/6JUezWZbAm">Join the Discord</a></section></main>
+<footer><a href="https://renaissancelabs.eu/">Renaissance Labs</a><a href="https://labs.renaissancelabs.eu/">Labs Atlas ↗</a></footer>
+</body></html>
