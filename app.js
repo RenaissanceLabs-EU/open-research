@@ -15,18 +15,10 @@ const stages=JSON.parse($('#stages').textContent)
 const keys=Object.keys(stages)
 const actions=['Choose the data','Break text into tokens','Design the model','Train the base model','Extend its capabilities','Teach by example','Compare answers','Learn from rewards','Run the model','Test and improve']
 const short=['Data','Tokens','Architecture','Pre-training','Mid-training','Fine-tuning','Preferences','RL','Inference','Evaluation']
-const questions=[...document.querySelectorAll('details')]
-const path=q=>q.dataset.path.split(' ')
-const title=q=>q.querySelector('.title').textContent
 const slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-')
-const areas=[...new Set(questions.map(q=>q.dataset.area))]
-const members=a=>questions.filter(q=>q.dataset.area===a)
-const primary=k=>questions.filter(q=>path(q)[0]===k)
-const areaNames=k=>areas.filter(a=>path(members(a)[0])[0]===k)
+let index=0, angle=0
 const wheel=$('.wheel'), art=$('.art'), track=$('.track'), cursor=$('.cursor')
-const dialog=$('dialog'), search=$('input'), select=$('select')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-let index=0, angle=0, filter=[], collection='all', limit=10
 function html(parent,tag,cls,label){
   const n=document.createElement(tag)
   n.className=cls
@@ -132,21 +124,6 @@ function illustrate(i){
   }
   fade(art)
 }
-function connect(q){
-  const g=$('.connections')
-  g.replaceChildren()
-  const route=q?path(q):[]
-  nodes.forEach((b,i)=>{
-    const hit=i!==index&&route.includes(keys[i])
-    b.classList.toggle('related',hit)
-    if(hit){
-      const diff=(i-index+15)%10-5
-      const d=diff>0?arc(index,i,154):arc(i,index,154)
-      draw(g,'path',{d,pathLength:1})
-      draw(g,'circle',{cx:xy(i,154)[0],cy:xy(i,154)[1],r:3})
-    }
-  })
-}
 function render(i){
   index=(i+10)%10
   const k=keys[index]
@@ -157,151 +134,287 @@ function render(i){
   $('.centre span').textContent='Stage '+String(index+1).padStart(2,'0')+' of 10'
   $('.centre strong').classList.toggle('long',[5,7].includes(index))
   $('.centre strong').textContent=stages[k][0]
-  $('#stage').textContent=actions[index]
-  $('#featured').replaceChildren()
-  connect()
-  for(const area of areaNames(k)){
-    const group=html($('#featured'),'section','group')
-    const h=html(group,'h3','')
-    const all=html(h,'button','area',area)
-    const pool=members(area)
-    html(all,'span','',pool.length+' questions →')
-    all.onclick=()=>browse([k],area)
-    for(const q of pool.slice(0,2)){
-      const b=html(group,'button','question',title(q))
-      b.onmouseenter=b.onfocus=()=>connect(q)
-      b.onmouseleave=b.onblur=()=>connect()
-      b.onclick=()=>openQuestion(q)
-    }
+  $('.lesson h2').textContent=actions[i]
+  $('.lesson p').textContent=stages[k][1]
+}
+const reader=$('#reader'), search=$('input'), area=$('#area'), source=$('#source')
+const compact=matchMedia('(max-width:800px)')
+const pageSize=20,cache=new Map()
+let rows=[],results=[],selected='',page=0,route=[],revision=0
+const primary=q=>q.stages[0]
+const inStage=q=>route.length===2?route.every(k=>q.stages.includes(k)):!route.length||route[0]===primary(q)
+const stageButtons=['',...keys].map((k,i)=>{
+  const b=html($('.strip'),'button','')
+  if(i){
+    const symbol=draw(b,'svg',{viewBox:'-17 -17 34 34','aria-hidden':true})
+    draw(symbol,'path',{d:icons[i-1]})
+    b.title=stages[k][0]
   }
-  $('#stageList').textContent='All '+primary(k).length+' stage questions ↓'
-  $('#stageList').onclick=e=>{e.preventDefault();browse([k])}
-  fade($('#featured'))
-}
-function address(route,area){
-  return location.pathname+(area?'?area='+slug(area):route.length?'?stage='+route.join(','):'')
-}
+  html(b,'span','',i?short[i-1]:'All stages')
+  b.onclick=()=>go(i-1)
+  return b
+})
 function go(i){
-  const k=keys[(i+10)%10]
-  history.pushState(null,'',address([k]))
-  render(i)
-  reset([k])
+  route=i<0?[]:[keys[i]]
+  if(i>=0)render(i)
+  if(!$('#map').hidden&&compact.matches)$('#map').scrollIntoView({block:'nearest'})
+  area.value=''
+  refresh('',true)
 }
-function browse(route,area=''){
-  history.pushState(null,'',address(route,area)+'#catalog')
-  reset(route,area)
-  $('#catalog').scrollIntoView()
+$('#toggle').onclick=()=>{
+  const map=$('#map')
+  map.hidden=!map.hidden
+  $('#toggle').textContent=map.hidden?'Explore training loop ↓':'Hide training loop ↑'
+  $('#toggle').setAttribute('aria-expanded',!map.hidden)
 }
-$('#prev').onclick=()=>go(index-1)
-$('#next').onclick=()=>go(index+1)
-$('#all').onclick=e=>{e.preventDefault();browse([])}
-const sources=[...document.querySelectorAll('.filters button')]
-for(const area of areas.sort())select.add(new Option(area,area))
-select.add(new Option('All research areas',''),0)
-function reset(route,area=''){
-  filter=area?[]:route
-  select.value=area
-  search.value=''
-  collection='all'
-  results()
-}
-function results(more=false){
-  if(!more)limit=10
-  const words=search.value.toLowerCase().trim().split(/\s+/)
-  const pool=questions.filter(q=>(
-    (!select.value||q.dataset.area===select.value)&&
-    (filter.length!==1||stage(q)===filter[0])&&
-    (filter.length!==2||filter.every(k=>path(q).includes(k)))&&
-    words.every(w=>q.textContent.toLowerCase().includes(w))))
-  const found=pool.filter(q=>collection==='all'||collection===q.dataset.collection)
-  const visible=new Set(found.slice(0,limit))
-  questions.forEach(q=>q.hidden=!visible.has(q))
-  sources.forEach(b=>{
-    const n=pool.filter(q=>b.dataset.type==='all'||b.dataset.type===q.dataset.collection).length
-    b.querySelector('small').textContent=n
-    b.setAttribute('aria-pressed',b.dataset.type===collection)
-  })
-  $('#more').hidden=found.length<=limit
-  const name=filter.map(k=>stages[k][0]).join(' × ')
-  $('[role=status]').textContent=(name?name+' · ':'')+found.length+(found.length===1?' question':' questions')
-  $('#clear').hidden=!(name||select.value||search.value||collection!=='all')
-}
-const stage=q=>path(q)[0]
-sources.forEach(b=>b.onclick=()=>{collection=b.dataset.type;results()})
-search.oninput=()=>results()
-select.onchange=()=>{
-  const area=select.value
-  filter=[]
-  if(area)render(keys.indexOf(stage(members(area)[0])))
-  history.replaceState(null,'',address([],area)+'#catalog')
-  results()
-}
-$('#clear').onclick=()=>browse([])
-$('#more').onclick=()=>{limit+=10;results(true)}
-function copy(b,q){
-  b.onclick=async e=>{
-    e.preventDefault()
-    const url=location.origin+location.pathname+'#'+q.id
-    try{
-      await navigator.clipboard.writeText(url)
-      b.textContent='Copied'
-      setTimeout(()=>b.textContent='Copy link',1800)
-    }catch{window.prompt('Question link',url)}
-  }
-}
-function openQuestion(q,push=true){
-  if(push)history.pushState({brief:true},'',location.pathname+location.search+'#'+q.id)
-  const article=$('article')
-  article.replaceChildren()
-  $('.bar span').textContent=q.dataset.area
-  html(article,'h2','',title(q)).id='question'
-  const brief=q.querySelector('.brief').cloneNode(true)
-  const trail=brief.querySelector('.trail')
-  trail.replaceChildren()
-  for(const k of path(q)){
-    const b=html(trail,'button','',stages[k][0]+' →')
-    b.onclick=()=>{dialog.close();go(keys.indexOf(k));$('.explorer').scrollIntoView()}
-  }
-  const link=brief.querySelector('.links a')
-  link.textContent='Copy link'
-  copy(link,q)
-  brief.querySelector('.links a:last-child').onclick=()=>dialog.close()
-  article.append(brief)
-  if(!dialog.open)dialog.showModal()
-  dialog.scrollTop=0
-}
-function closeBrief(){
-  dialog.close()
-  if(history.state?.brief)history.back()
-  else history.replaceState(null,'',location.pathname+location.search)
-}
-dialog.oncancel=e=>{e.preventDefault();closeBrief()}
-$('.bar button').onclick=closeBrief
-dialog.onclick=e=>{if(e.target===dialog)closeBrief()}
-for(const q of questions){
-  const link=q.querySelector('.links a')
-  link.textContent='Copy link'
-  copy(link,q)
-  q.querySelector('.trail').replaceChildren(...path(q).map(k=>{
-    const b=document.createElement('button')
-    b.textContent=stages[k][0]+' →'
-    b.onclick=()=>{go(keys.indexOf(k));$('.explorer').scrollIntoView()}
-    return b
-  }))
+$('.lesson button').onclick=()=>{$('#toggle').click();$('#catalog').scrollIntoView()}
+function save(replace=false){
+  const u=new URL(location.pathname,location.origin)
+  for(const [k,v] of Object.entries({stage:route.join(','),area:area.value,source:source.value,q:search.value}))if(v)u.searchParams.set(k,v)
+  if(selected)u.hash=selected
+  history[replace?'replaceState':'pushState'](null,'',u)
 }
 function restore(){
   const url=new URL(location)
-  const area=areas.find(a=>slug(a)===url.searchParams.get('area'))
-  const route=(url.searchParams.get('stage')||'').split(',').filter(k=>keys.includes(k)).slice(0,2)
-  const q=questions.find(item=>item.id===location.hash.slice(1))
-  const k=area?stage(members(area)[0]):route[0]||(q?stage(q):keys[0])
-  render(keys.indexOf(k))
-  reset(route,area)
-  if(q)openQuestion(q,false)
-  else if(dialog.open)dialog.close()
-  if(location.hash==='#catalog'||location.hash==='#share')$(location.hash).scrollIntoView()
+  route=(url.searchParams.get('stage')||'').split(',').filter(k=>keys.includes(k)).slice(0,2)
+  search.value=url.searchParams.get('q')||''
+  source.value=url.searchParams.get('source')||''
+  const id=url.hash.slice(1)
+  const target=rows.find(q=>q.id===id)
+  render(keys.indexOf(route[0]||target?.stages[0]||keys[0]))
+  updateAreas(url.searchParams.get('area'))
+  refresh(id,false)
+  if(target&&selected!==id){route=[];search.value=source.value=area.value='';refresh(id,false)}
+  if(target&&compact.matches)reader.scrollIntoView({behavior:'instant'})
+  if(id==='share')$('#share').scrollIntoView()
 }
-$('.tools').hidden=false
-$('.explorer').hidden=false
-window.addEventListener('popstate',restore)
-restore()
+function updateAreas(value){
+  area.replaceChildren(new Option('All research areas',''))
+  for(const a of [...new Set(rows.filter(inStage).map(q=>q.area))].sort())area.add(new Option(a,slug(a)))
+  area.value=value||''
+  if(area.selectedIndex<0)area.selectedIndex=0
+}
+function refresh(id,push){
+  updateAreas(area.value)
+  stageButtons.forEach((b,i)=>b.setAttribute('aria-pressed',i===0?!route.length:route.includes(keys[i-1])))
+  const words=search.value.toLowerCase().trim().split(/\s+/)
+  results=rows.filter(q=>inStage(q)&&(!area.value||area.value===q.areaSlug)&&(!source.value||q.collection===source.value)&&words.every(w=>q.text.includes(w)))
+  const idx=Math.max(0,results.findIndex(q=>q.id===id))
+  page=Math.floor(idx/pageSize)
+  $('[role=status]').textContent=results.length+' question'+(results.length===1?'':'s')
+  $('#reset').hidden=!(route.length||search.value||source.value||area.value)
+  selected=results[idx]?.id||''
+  list()
+  if(selected)read(results[idx])
+  else{
+    revision++
+    reader.replaceChildren()
+    html(reader,'h2','','No matching questions')
+    html(reader,'button','reset','Clear all filters').onclick=reset
+  }
+  if(push)save(push==='replace')
+}
+function list(){
+  const box=$('.results')
+  box.replaceChildren()
+  results.slice(page*pageSize,(page+1)*pageSize).forEach(q=>{
+    const b=html(box,'button','row')
+    b.dataset.id=q.id
+    b.setAttribute('aria-current',q.id===selected)
+    html(b,'small','',q.area)
+    html(b,'span','',q.question)
+    b.onclick=()=>{
+      selected=q.id
+      box.querySelectorAll('button').forEach(t=>t.setAttribute('aria-current',t===b))
+      read(q);save()
+      if(compact.matches){reader.focus({preventScroll:true});reader.scrollIntoView()}
+    }
+  })
+  box.scrollTop=0
+  const current=box.querySelector('[aria-current=true]')
+  if(current&&current.offsetTop-box.offsetTop+current.offsetHeight>box.clientHeight)box.scrollTop=current.offsetTop-box.offsetTop-20
+  $('.pages').hidden=results.length<=pageSize
+  $('.pages span').textContent='Page '+(page+1)+' of '+Math.ceil(results.length/pageSize)
+  $('#previous').disabled=page===0
+  $('#next').disabled=(page+1)*pageSize>=results.length
+}
+function reset(){
+  search.value=source.value=area.value=''
+  go(-1)
+}
+$('#reset').onclick=reset
+for(const [id,d] of [['previous',-1],['next',1]])$('#'+id).onclick=()=>{
+  page+=d
+  selected=results[page*pageSize].id
+  list();read(results[page*pageSize]);save()
+}
+let timer
+search.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>refresh('','replace'),120)}
+source.onchange=area.onchange=()=>refresh('',true)
+function experiment(parent,q){
+  const fig=html(parent,'figure','experiment')
+  const head=html(fig,'div','fighead')
+  html(head,'b','','Experiment design')
+  const options=q.comparison.slice(0,-1),measure=q.comparison.at(-1)
+  const visual=html(fig,'div','visual')
+  const control=html(fig,'div','control')
+  const caption=html(fig,'figcaption','')
+  function slider(label,min,max,value,step,render){
+    const output=html(head,'output','')
+    const s=html(control,'input','')
+    s.type='range';s.min=min;s.max=max;s.step=step;s.value=value;s.setAttribute('aria-label',label)
+    s.oninput=()=>{visual.replaceChildren();output.textContent=render(+s.value)}
+    s.oninput()
+  }
+  function choices(labels,paint){
+    const buttons=labels.map((label,i)=>{
+      const b=html(control,'button','choice',label)
+      b.onclick=()=>{
+        buttons.forEach(t=>t.setAttribute('aria-pressed',t===b))
+        visual.replaceChildren()
+        paint(i)
+      }
+      return b
+    })
+    buttons[0].click()
+  }
+  if(q.id==='numeric-chunks'){
+    choices(['From left','From right','Single digits'],i=>{
+      const digits='12345678'
+      const groups=i===2?[...digits]:i?[digits.slice(0,2),'345','678']:['123','456','78']
+      for(const token of groups)html(visual,'div','digit',token)
+      caption.textContent='The number stays the same. Change the grouping and check which tokens contain the units and thousands digits.'
+    })
+  }else if(['judge','judge-order','length-bias','ties','panel-mix','pair-distance'].includes(q.id)){
+    choices(['A first','B first'],i=>{
+      for(const [key,text] of (i?[[1,'Water freezes at 0°C at standard pressure.'],[0,'0°C at standard pressure.']]:[[0,'0°C at standard pressure.'],[1,'Water freezes at 0°C at standard pressure.']])){
+        const r=html(visual,'div','answer')
+        html(r,'b','',key?'B':'A')
+        html(r,'p','',text)
+      }
+      caption.textContent='Example pair with the same fact. Reverse the order to isolate position from wording. The proposed study measures '+measure.toLowerCase()+'.'
+    })
+  }else if(['thinking-language','trace-translate'].includes(q.id)){
+    choices(['Swedish','English','Unconstrained'],i=>{
+      for(const [label,value] of [['Question','Hur många är 3 × 7?'],['Written solution',['Tre grupper om sju','Three groups of seven','Model chooses'][i]],['Answer','Tjugoett']]){
+        const r=html(visual,'div','answer')
+        html(r,'b','',label)
+        html(r,'p','',value)
+      }
+      caption.textContent='Illustrative example. Only the language of the written solution changes. The prompt and answer stay in Swedish.'
+    })
+  }else if(['deadlines','fact-update','stale-facts'].includes(q.id)){
+    choices(['Before','On the date','After'],i=>{
+      for(let j=0;j<3;j++){
+        const d=html(visual,'div','date'+(j===i?' chosen':''))
+        html(d,'b','',String(14+j)+' May')
+        html(d,'p','',['14/05','15/05','16/05'][j])
+      }
+      caption.textContent=q.id==='deadlines'?'Submit by 15 May, inclusive. A submission on '+(14+i)+' May is '+(i===2?'late.':'on time.'):'A fictional rule changes on 15 May. The '+(i===0?'previous':'new')+' version applies on '+(14+i)+' May.'
+    })
+  }else if(['anneal-mix','batch-shift','long-routing'].includes(q.id)){
+    const axes={
+      'anneal-mix':[['Fixed rate','Decay'],['Original mix','Curated mix']],
+      'batch-shift':[['Small batch','Large batch'],['Low rare share','High rare share']],
+      'long-routing':[['Dense','Sparse'],['Memory off','Memory on']]
+    }[q.id]
+    visual.classList.add('factor')
+    for(const a of axes[0])for(const b of axes[1])html(visual,'div','condition',a+' × '+b)
+    caption.textContent='Run all four combinations to separate each change from their interaction. Compare '+measure.toLowerCase()+'.'
+    control.remove()
+  }else if(q.id==='synthetic-data'){
+    slider('Original examples retained each round',0,100,25,5,percent=>{
+      for(let i=0;i<4;i++){
+        const generation=html(visual,'div','generation')
+        const grid=html(generation,'div','matrix')
+        for(let j=0;j<40;j++)html(grid,'i',!i||j<percent*.4?'original':'generated')
+        html(generation,'span','',i?'Round '+i:'Original')
+      }
+      caption.textContent='Each round keeps '+percent*.4+' of 40 original examples in gold. Blue marks generated examples. Compare runs on rare patterns.'
+      return percent+'% original data'
+    })
+  }else if(q.id==='budget'||q.id==='rollout-mix'||q.id==='rl-reach'){
+    slider('Attempts under one token budget',1,8,4,1,n=>{
+      for(let i=0;i<n;i++)html(visual,'div','budget',String(Math.floor(4096/n)))
+      caption.textContent='Illustrative split of 4,096 tokens. Each block is one attempt. Compare how often at least one answer is correct.'
+      return n+' × '+Math.floor(4096/n)+' tokens'
+    })
+  }else if(['context','retrieval','length-transfer','cache-cost'].includes(q.id)){
+    slider('Location of supporting evidence',1,32,17,1,n=>{
+      for(let i=1;i<=32;i++)html(visual,'div','chunk'+(i===n?' key':''))
+      caption.textContent='Move the gold passage through a 32-part document. Keep the question fixed and check whether the model finds the same evidence.'
+      return 'Passage '+n+' of 32'
+    })
+  }else if(q.id==='repetition'||q.id==='domain-replay'||q.id==='diversity'){
+    slider('Share of training budget',0,100,50,5,n=>{
+      html(visual,'div','portion').style.flex=n+' 0 0'
+      html(visual,'div','portion alt').style.flex=(100-n)+' 0 0'
+      caption.textContent=(q.id==='domain-replay'?'Specialist text':options[0])+' '+n+'%  ·  '+(q.id==='domain-replay'?'Multilingual replay':options[1])+' '+(100-n)+'%. Hold total tokens fixed for this comparison.'
+      return 'Training mix'
+    })
+  }else{
+    visual.classList.add('flow')
+    const arms=html(visual,'div','arms')
+    options.forEach((v,i)=>{
+      const arm=html(arms,'div','arm')
+      html(arm,'b','',String.fromCharCode(65+i))
+      html(arm,'span','',v)
+    })
+    const connector=draw(visual,'svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':true})
+    options.forEach((_,i)=>draw(connector,'path',{d:'M0 '+(100*(i+.5)/options.length)+' C55 '+(100*(i+.5)/options.length)+' 48 50 96 50'}))
+    const metric=html(visual,'div','metric')
+    html(metric,'small','','Measure')
+    html(metric,'span','',measure)
+    control.remove();caption.remove()
+  }
+}
+async function read(q){
+  const rev=++revision
+  reader.replaceChildren()
+  reader.scrollTop=0
+  const head=html(reader,'div','readerhead')
+  const back=html(head,'button','return','↑ Questions')
+  back.onclick=()=>$('.row[aria-current=true]')?.scrollIntoView({block:'center'})
+  html(head,'small','',stages[primary(q)][0]+' / '+q.area)
+  const copy=html(head,'button','copy','Copy link')
+  copy.onclick=async()=>{
+    const url=location.origin+location.pathname+'#'+q.id
+    try{await navigator.clipboard.writeText(url);copy.textContent='Copied'}catch{prompt('Question link',url)}
+  }
+  html(reader,'h2','',q.question)
+  try{
+    if(!cache.has(q.batch)){
+      if(cache.size>=6)cache.delete(cache.keys().next().value)
+      cache.set(q.batch,fetch('briefs/'+q.batch+'.json').then(r=>r.json()).catch(err=>{cache.delete(q.batch);throw err}))
+    }
+    const data=(await cache.get(q.batch))[q.id]
+    if(rev!==revision)return
+    if(data.summary)html(reader,'p','summary',data.summary)
+    experiment(reader,data)
+    const links=html(reader,'div','related')
+    html(links,'span','','Explore stages')
+    for(const k of data.stages)html(links,'button','',stages[k][0]+' ↗').onclick=()=>{go(keys.indexOf(k));$('#catalog').scrollIntoView()}
+    for(const [title,field] of [['Published evidence','evidence'],['A proposed experiment','experiment'],['How to evaluate the result','measurement'],['What you’ll need','requirements']]){
+      html(reader,'h3','',title)
+      html(reader,'p','',data[field])
+      if(field==='evidence'){
+        const sources=html(reader,'div','sources')
+        for(const s of data.sources)html(sources,'a','',s.label+' ↗').href=s.url
+      }
+    }
+    html(reader,'a','result','Share a result ↓').href='#share'
+  }catch{
+    if(rev===revision)html(reader,'button','retry','Could not load this brief. Retry').onclick=()=>read(q)
+  }
+}
+async function start(){
+  rows=await fetch('catalog.json').then(r=>r.json())
+  for(const q of rows){
+    q.areaSlug=slug(q.area)
+    q.text=[q.question,q.topic,q.area,q.papers,...q.stages.map(k=>stages[k][0])].join(' ').toLowerCase()
+  }
+  $('#stats').textContent=rows.length.toLocaleString()+' questions · '+new Set(rows.map(q=>q.area)).size+' research areas'
+  restore()
+  window.addEventListener('popstate',restore)
+}
+start().catch(()=>{reader.textContent='Unable to load the catalogue. ';html(reader,'button','','Try again').onclick=()=>location.reload()})

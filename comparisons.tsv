@@ -1,0 +1,100 @@
+synthetic-data|Generated examples only|Keep a random sample|Keep rare examples|Rare pattern recall
+filter-dialects|One cutoff|Cutoff per dialect|False rejections
+dup-local|Remove whole pages|Remove repeated paragraphs|Regional facts retained
+filter-age|Original classifier|Refreshed classifier|Useful new formats kept
+audio-sync|Aligned sound|Sound leads|Sound lags|Event order accuracy
+paired-ratio|More captions per image|More distinct images|Attributes per hour
+tool-variety|Vary goals|Vary interfaces|Unseen tool success
+replay-errors|Frequent errors|Balanced error types|Repeat failures
+filter-proxy|Small proxy|Larger model|Corpus rank agreement
+tags|Keyword matching|Description classifier|Hidden tag accuracy
+mixture|Pinned revisions|Change one revision|Pair overlap
+tokens|Same token limit|Same paragraphs|Evidence retained
+byte-names|Byte patches|Subword tokens|Exact name spelling
+entropy-noise|Fixed patches|Adaptive patches|Noise budget
+numeric-chunks|Group from left|Group from right|Single digits|Addition accuracy
+code-switch|Separate languages|Include mixed speech|Tokens per switch
+patch-stream|Full sequence|Stream in chunks|Revised boundaries
+vocab-update|Original vocabulary|Add frequent pieces|Bits per byte
+memory-budget|More lookup memory|More expert capacity|Recall and reasoning
+lookup-edits|Original text|Spelling changes|Paraphrases|Lookup overlap
+hybrid-layers|Evenly spaced layers|Dense layers late|Two-hop accuracy
+expert-language|Change script|Change language|Expert overlap
+expert-bursts|Mixed requests|One domain at a time|Peak queue length
+raw-resolution|Image patches|Encoded images|Small print accuracy
+residual-width|One stream|Two streams|Four streams|Loss at equal time
+sound-patches|Full pauses|Compressed pauses|Keep timing markers|Speaker accuracy
+long-routing|Dense vs sparse|Memory on vs off|Recall by distance
+repetition|Repeat reviewed text|Fresh broad text|Equal mix|Held-out loss
+compute|Small model, more tokens|Large model, fewer tokens|Lifetime cost
+clip-trigger|Attention logits|Gradients|Residuals|Warning lead time
+clipping-cost|No clipping|Moderate clipping|Strict clipping|Stability and loss
+resume-order|Exact restart|Reshuffle data|Repeat last shard|Sample coverage
+forget-window|Cluster exposures|Space exposures|Recall over time
+multimodal-order|Mix from the start|Delay images|Visual transfer
+packing|Allow cross-document links|Block links|False associations
+batch-shift|Vary batch size|Vary rare data share|Rare-domain loss
+context-ramp|Gradual increase|Late switch|Long-range accuracy
+anneal-mix|Vary learning rate|Vary data quality|Change in loss
+domain-replay|Domain text alone|Add multilingual replay|Language retention
+length-transfer|Long books|Long dialogues|Evidence retrieval
+cooldown|Warm restart|Keep final rate|Recovery time
+fact-update|Current entries|Dated history|Accuracy by date
+math-bridge|Read as documents|Teach as answers|New math templates
+merge-branches|Merge checkpoints|Train jointly|Specialist skills
+diversity|Hard familiar tasks|New domains|Equal mix|Generalization
+vision-retain|Text alone|Visual replay|Visual retention
+teacher-style|Original formatting|Normalized formatting|Style transfer
+distill-length|Full solutions|Short solutions|Final answers|Transfer per token
+self-repair|Perfect traces|Recovery examples|Successful retries
+mode-choice|Always fast|Always slow|Learned switch|Accuracy and latency
+tools-docs|Full manual|Signatures|Excerpts|Valid calls
+refusal-repair|Teach by example|Rank alternatives|Clarification quality
+local-style|Translated prompts|Local prompts|Register errors
+checkpoints|Step 800|Step 1,200|Blind editing wins
+grammar|Base models|Tuned models|New grammar pairs
+facts|Original wording|Three paraphrases|Consistent recall
+pair-distance|Close pairs|Obvious pairs|Mixed pairs|Human win rate
+length-bias|Raw pairs|Match lengths|Completeness
+ties|Discard ties|Another vote|Equal probability|Calibration
+reference-age|Recent reference|Earlier reference|Preference gains
+panel-mix|Pooled ratings|Local panels|Local preferences
+judge-order|One order|Both orders|Human preference
+rl-reach|Base checkpoint|Reward-trained model|Success at k tries
+reward-drift|Frozen scorer|Refresh labels|Rank agreement
+rl-density|Final reward|Milestone rewards|Completed bookings
+rollout-mix|Uniform attempts|Focus on hard cases|New tasks solved
+sim-transfer|Clean simulator|Realistic variation|Transfer success
+visual-reward|Text rewards|Joint rewards|Changed chart values
+checker-gap|Clean verifier|Random errors|Systematic errors|Valid solutions
+task-order|Blocked practice|Interleaved practice|Skill retention
+monitor-shift|Answers only|Answers and traces|Error detection
+delegation|One agent|Parallel workers|Coverage per second
+stopping|Fixed cap|Length penalty|Request more tokens|Accuracy by difficulty
+thinking-language|Swedish reasoning|English reasoning|Model chooses|Answer accuracy
+conversation|Continue chat|Restart with messages|Restart with summary|Constraints satisfied
+context|Direct wording|Indirect wording|Supply evidence|Retrieval accuracy
+budget|One long attempt|Majority vote|Adaptive revision|Accuracy per token
+stale-facts|New rule only|Dated versions|Status labels|Correct version
+parallel-check|Same evidence|Split evidence|Shuffle documents|Shared omissions
+cache-cost|Recent tokens|Attention ranking|Summaries|Recall by age
+trace-translate|Native reasoning|Translate explanation|Missing assumptions
+image-budget|Resize|Crop|Thumbnail and crop|Extraction accuracy
+tool-switch|Always call|Never call|Call if uncertain|Numerical accuracy
+persona-drift|Continue chat|Restart from summary|Tone carryover
+retrieval|Original order|Random chunks|Ranked chunks|Evidence recovered
+code-tests|Original tests|New boundary tests|False passes
+faithfulness|Read explanation|Compare answers|Hint detection
+judge|Original order|Reverse order|Human review|Ranking stability
+stage-attribution|Plain completion|Chat prompt|First lasting gain
+next-batch|Frequent errors|Distinct causes|New template gains
+audit-budget|Random audits|Disagreement|Mixed strategy|Errors per hour
+cross-modal-judge|Text judge|Vision judge|False acceptance
+language-leak|Translated items|New matched items|Score difference
+longitudinal|Fixed intervals|Loss triggers|Rotating tasks|Detection delay
+release-gate|Average threshold|Task thresholds|Missed regressions
+abstention|Default prompt|Conditional refusal|Fabrication and refusals
+order|Raw scoring|Robust parsing|Human labels|Classification errors
+deadlines|ISO dates|Swedish words|Decision flips
+agreement|Free response|One word|False agreement
+clarity|Plain rewrite|Check and revise|Conditions preserved

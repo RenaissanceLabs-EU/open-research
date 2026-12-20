@@ -37,27 +37,24 @@ out = '''<!doctype html>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
 <main>
-<section class="intro"><div><h1>Open Research</h1><span>Preview</span></div>
-<p>Choose a stage of model training to explore the questions behind it.</p></section>
-<section class="explorer" hidden aria-label="Training loop">
-<div class="wheel">
+<section class="intro"><h1>Open Research</h1><p id="stats"></p><button id="toggle" aria-expanded="false" aria-controls="map">Explore training loop ↓</button></section>
+<section id="map" hidden><div class="wheel">
 <svg viewBox="-270 -270 540 540" aria-hidden="true"><g class="track"></g><g class="cursor"></g><g class="art"></g><g class="connections"></g></svg>
 <div class="centre"><span></span><strong></strong></div>
-</div>
-<div class="examples">
-<div class="heading"><h2 id="stage"></h2><button id="prev" aria-label="Previous stage">←</button><button id="next" aria-label="Next stage">→</button></div>
-<div id="featured" aria-live="polite"></div>
-<div class="browse"><a href="#catalog" id="stageList"></a><a href="#catalog" id="all">All 100 questions ↓</a></div>
-</div>
-</section>
-<dialog aria-labelledby="question"><div class="bar"><span></span><button aria-label="Close question">×</button></div><article></article></dialog>
+</div><div class="lesson"><small>Training loop</small><h2></h2><p></p><button>Browse this stage ↓</button></div></section>
 <section id="catalog" aria-label="Research questions">
-<h2 class="listTitle">Research questions</h2><p class="note">These are proposed studies inspired by published work. The papers provide context. Some questions may already have partial answers.</p>
-<div class="tools" hidden><div class="filters" role="group" aria-label="Filter by source">'''
-for value,name,count in [('all','All',len(field)+len(rows)),('field','Across the field',len(field)),('lab','From the lab',len(rows))]:
-    out+=f'<button data-type="{value}" aria-pressed="{str(value=="all").lower()}">{name} <small>{count}</small></button>'
-out+='''</div><div class="controls"><select aria-label="Filter by research area"></select><label><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg><input type="search" aria-label="Search questions" placeholder="Search questions"></label></div></div>
-<div class="scope"></div><p role="status"></p><button id="clear" hidden>Clear filters</button>'''
+<div class="strip" aria-label="Training stages"></div>
+<div class="workspace">
+<aside><div class="tools">
+<input type="search" aria-label="Search all questions" placeholder="Search questions, papers, labs…">
+<div class="controls"><select id="area" aria-label="Research area"></select><select id="source" aria-label="Collection"><option value="">All sources</option><option value="field">Across the field</option><option value="lab">From the lab</option></select></div>
+<div class="counts"><span role="status"></span><button id="reset">Reset</button></div></div>
+<div class="results"></div>
+<div class="pages"><button id="previous" aria-label="Previous page">←</button><span></span><button id="next" aria-label="Next page">→</button></div></aside>
+<article id="reader" tabindex="-1" aria-label="Selected question"></article>
+</div></section>
+<noscript>Enable JavaScript to browse the interactive research catalogue or <a href="questions.json">download the research questions</a>.</noscript>'''
+comparisons={key:values for key,*values in table('comparisons.tsv')}
 ids=set()
 records=[]
 all_rows = sorted(field+rows, key=lambda row: list(stages).index(paths[row[0]].split()[0]))
@@ -88,17 +85,9 @@ for pos,row in enumerate(all_rows):
     route=paths[slug].split()
     assert len(set(route))==len(route) and set(route)<=stages.keys()
     records.append(dict(id=slug,area=areas[slug],collection=collection,topic=kind,question=unescape(title), stages=route, evidence=unescape(evidence),experiment=unescape(test),measurement=unescape(measure),requirements=unescape(needs),sources=[dict(label=unescape(a),url=unescape(b)) for b,a in re.findall(r'<a href="([^"]+)">([^<]+) ↗</a>',sources)]))
-    trail=' · '.join(escape(stages[k][0]) for k in route)
-    out+=f'''
-<details data-area="{escape(areas[slug])}" data-path="{paths[slug]}" id="{slug}" data-kind="{kind}" data-collection="{collection}">
-<summary><span class="num">{pos+1:02}</span><span class="text"><span class="meta">{escape(stages[route[0]][0])} · {escape(areas[slug])}</span><span class="title">{title}</span></span><span class="plus" aria-hidden="true"></span></summary>
-<div class="brief">{lead}<p class="trail">{trail}</p><h2>Published evidence</h2><p>{evidence}</p>
-<div class="sources">{sources}</div>
-<h2>A proposed experiment</h2><p>{test}</p>
-<h2>How to evaluate the result</h2><p>{measure}</p>
-<p class="need"><strong>Getting started</strong> {needs}.</p>
-<div class="links"><a href="#{slug}">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details>'''
-out+='''<button id="more" hidden>Show more questions</button></section>
+    records[-1].update(summary=row[3] if collection=='field' else '',comparison=comparisons[slug])
+assert set(comparisons)==ids
+out+='''
 <section id="share"><h2>Share a result</h2><p>Tell us which question you investigated. Include the model revision, data, settings and scores for both the baseline and your experiment. Link to code or a public run card so another lab can repeat it. A result that shows no improvement is useful too.</p>
 <a class="cta" href="https://discord.gg/6JUezWZbAm">Join the Discord</a></section></main>
 <footer><a href="https://renaissancelabs.eu/">Renaissance Labs</a><a href="https://labs.renaissancelabs.eu/">Labs Atlas ↗</a></footer>
@@ -110,3 +99,16 @@ assert set(r['stages'][0] for r in records) == set(stages)
 out=out.replace('<script defer', '<script id="stages" type="application/json">'+json.dumps(stages)+'</script><script defer')
 (root/'index.html').write_text(out)
 (root/'questions.json').write_text(json.dumps(dict(stages=stages,questions=records),indent=2,ensure_ascii=False)+'\n')
+
+chunks=root/'briefs'
+chunks.mkdir(exist_ok=True)
+catalog=[]
+for start in range(0,len(records),40):
+    batch=records[start:start+40]
+    number=start//40
+    (chunks/f'{number}.json').write_text(json.dumps({row['id']:row for row in batch},ensure_ascii=False))
+    for row in batch:
+        entry={key:row[key] for key in ['id','area','question','collection','stages','topic']}
+        entry.update(batch=number,papers=' '.join(s['label'] for s in row['sources']))
+        catalog.append(entry)
+(root/'catalog.json').write_text(json.dumps(catalog,ensure_ascii=False))

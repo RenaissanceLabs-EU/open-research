@@ -65,6 +65,13 @@
           "label": "Gerstgrasser et al. · Accumulating data",
           "url": "https://arxiv.org/abs/2404.01413"
         }
+      ],
+      "summary": "A lab can generate millions of new examples. Which original examples can it afford to drop?",
+      "comparison": [
+        "Generated examples only",
+        "Keep a random sample",
+        "Keep rare examples",
+        "Rare pattern recall"
       ]
     },
     {
@@ -90,6 +97,12 @@
           "label": "DataComp-LM (2024)",
           "url": "https://arxiv.org/abs/2406.11794"
         }
+      ],
+      "summary": "A filter trained on edited prose may discard useful dialect writing.",
+      "comparison": [
+        "One cutoff",
+        "Cutoff per dialect",
+        "False rejections"
       ]
     },
     {
@@ -115,6 +128,12 @@
           "label": "Scaling Data-Constrained Language Models (2023)",
           "url": "https://arxiv.org/abs/2305.16264"
         }
+      ],
+      "summary": "Two almost identical pages may disagree on the one local fact a reader needs.",
+      "comparison": [
+        "Remove whole pages",
+        "Remove repeated paragraphs",
+        "Regional facts retained"
       ]
     },
     {
@@ -140,6 +159,12 @@
           "label": "Ai2 · Olmo 3 (2025)",
           "url": "https://arxiv.org/abs/2512.13961"
         }
+      ],
+      "summary": "A new writing format can look like noise to a classifier trained last year.",
+      "comparison": [
+        "Original classifier",
+        "Refreshed classifier",
+        "Useful new formats kept"
       ]
     },
     {
@@ -165,6 +190,13 @@
           "label": "Google DeepMind · Gemma 4 (2026)",
           "url": "https://arxiv.org/abs/2607.02770"
         }
+      ],
+      "summary": "A caption may name the right object several frames too late.",
+      "comparison": [
+        "Aligned sound",
+        "Sound leads",
+        "Sound lags",
+        "Event order accuracy"
       ]
     },
     {
@@ -190,6 +222,12 @@
           "label": "Qwen · Qwen3.5-Omni (2026)",
           "url": "https://arxiv.org/abs/2604.15804"
         }
+      ],
+      "summary": "A second description might add information or merely restate the first.",
+      "comparison": [
+        "More captions per image",
+        "More distinct images",
+        "Attributes per hour"
       ]
     },
     {
@@ -215,6 +253,12 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "An agent may memorize one tool schema while appearing to generalize.",
+      "comparison": [
+        "Vary goals",
+        "Vary interfaces",
+        "Unseen tool success"
       ]
     },
     {
@@ -241,6 +285,12 @@
           "label": "LLMs Get Lost in Multi-Turn Conversation (2025)",
           "url": "https://arxiv.org/abs/2505.06120"
         }
+      ],
+      "summary": "Frequently reported failures can crowd out less visible mistakes.",
+      "comparison": [
+        "Frequent errors",
+        "Balanced error types",
+        "Repeat failures"
       ]
     },
     {
@@ -266,6 +316,12 @@
           "label": "Ai2 · Olmo 3 (2025)",
           "url": "https://arxiv.org/abs/2512.13961"
         }
+      ],
+      "summary": "A cheap data ranking is useful only if it transfers across scales.",
+      "comparison": [
+        "Small proxy",
+        "Larger model",
+        "Corpus rank agreement"
       ]
     },
     {
@@ -287,6 +343,12 @@
           "label": "One Model to Rule Them All · Limitations",
           "url": "https://huggingface.co/RenaissanceLabsEU/one-model-router-v1/blob/main/paper/main.tex"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Keyword matching",
+        "Description classifier",
+        "Hidden tag accuracy"
       ]
     },
     {
@@ -308,6 +370,12 @@
           "label": "OpenEuroLLM 9B · Three-way DPO",
           "url": "https://learn.renaissancelabs.eu/recipes/oellm-9b-threeway-dpo/#gaps"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Pinned revisions",
+        "Change one revision",
+        "Pair overlap"
       ]
     },
     {
@@ -330,6 +398,12 @@
           "label": "Petrov et al. · Tokenizer fairness",
           "url": "https://arxiv.org/abs/2305.15425"
         }
+      ],
+      "summary": "An identical token limit can fit a full document in one language and cut off the conclusion in another.",
+      "comparison": [
+        "Same token limit",
+        "Same paragraphs",
+        "Evidence retained"
       ]
     },
     {
@@ -355,6 +429,12 @@
           "label": "Hugging Face · FineWeb2 (2025)",
           "url": "https://arxiv.org/abs/2506.20920"
         }
+      ],
+      "summary": "A name can be easy to copy in one script and expensive in another.",
+      "comparison": [
+        "Byte patches",
+        "Subword tokens",
+        "Exact name spelling"
       ]
     },
     {
@@ -376,6 +456,12 @@
           "label": "Meta · Byte Latent Transformer (2024)",
           "url": "https://arxiv.org/abs/2412.09871"
         }
+      ],
+      "summary": "Typos and random identifiers can both make the next byte hard to predict.",
+      "comparison": [
+        "Fixed patches",
+        "Adaptive patches",
+        "Noise budget"
       ]
     },
     {
@@ -401,6 +487,13 @@
           "label": "DeepSeek · Engram (2026)",
           "url": "https://arxiv.org/abs/2601.07372"
         }
+      ],
+      "summary": "A change in digit grouping can move every carry operation across a boundary.",
+      "comparison": [
+        "Group from left",
+        "Group from right",
+        "Single digits",
+        "Addition accuracy"
       ]
     },
     {
@@ -426,6 +519,12 @@
           "label": "Meta · Byte Latent Transformer (2024)",
           "url": "https://arxiv.org/abs/2412.09871"
         }
+      ],
+      "summary": "Mixed-language sentences can contain fragments absent from either monolingual sample.",
+      "comparison": [
+        "Separate languages",
+        "Include mixed speech",
+        "Tokens per switch"
       ]
     },
     {
@@ -447,6 +546,12 @@
           "label": "Meta · Byte Latent Transformer (2024)",
           "url": "https://arxiv.org/abs/2412.09871"
         }
+      ],
+      "summary": "A live application cannot wait for the full input before processing it.",
+      "comparison": [
+        "Full sequence",
+        "Stream in chunks",
+        "Revised boundaries"
       ]
     },
     {
@@ -472,6 +577,12 @@
           "label": "Hugging Face · FineWeb2 (2025)",
           "url": "https://arxiv.org/abs/2506.20920"
         }
+      ],
+      "summary": "A new language may use far more tokens than the original training languages.",
+      "comparison": [
+        "Original vocabulary",
+        "Add frequent pieces",
+        "Bits per byte"
       ]
     },
     {
@@ -497,6 +608,12 @@
           "label": "OpenAI · gpt-oss (2025)",
           "url": "https://arxiv.org/abs/2508.10925"
         }
+      ],
+      "summary": "Rare facts and multi-step reasoning compete for the same parameter budget.",
+      "comparison": [
+        "More lookup memory",
+        "More expert capacity",
+        "Recall and reasoning"
       ]
     },
     {
@@ -522,6 +639,13 @@
           "label": "Meta · Byte Latent Transformer (2024)",
           "url": "https://arxiv.org/abs/2412.09871"
         }
+      ],
+      "summary": "A harmless surface edit may change which memory entries a model retrieves.",
+      "comparison": [
+        "Original text",
+        "Spelling changes",
+        "Paraphrases",
+        "Lookup overlap"
       ]
     },
     {
@@ -547,6 +671,12 @@
           "label": "NoLiMa (2025)",
           "url": "https://arxiv.org/abs/2502.05167"
         }
+      ],
+      "summary": "A long document can require two distant details to be combined.",
+      "comparison": [
+        "Evenly spaced layers",
+        "Dense layers late",
+        "Two-hop accuracy"
       ]
     },
     {
@@ -572,6 +702,12 @@
           "label": "Language Matters (2025)",
           "url": "https://arxiv.org/abs/2505.17407"
         }
+      ],
+      "summary": "A router that follows the alphabet may look like a language specialist.",
+      "comparison": [
+        "Change script",
+        "Change language",
+        "Expert overlap"
       ]
     },
     {
@@ -593,6 +729,12 @@
           "label": "OpenAI · gpt-oss (2025)",
           "url": "https://arxiv.org/abs/2508.10925"
         }
+      ],
+      "summary": "A balanced batch can still send most of one request to a single device.",
+      "comparison": [
+        "Mixed requests",
+        "One domain at a time",
+        "Peak queue length"
       ]
     },
     {
@@ -618,6 +760,12 @@
           "label": "Qwen · Qwen3.5-Omni (2026)",
           "url": "https://arxiv.org/abs/2604.15804"
         }
+      ],
+      "summary": "Small print may disappear before the language model can read it.",
+      "comparison": [
+        "Image patches",
+        "Encoded images",
+        "Small print accuracy"
       ]
     },
     {
@@ -643,6 +791,13 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "Wider connections may improve optimization while reducing batch size.",
+      "comparison": [
+        "One stream",
+        "Two streams",
+        "Four streams",
+        "Loss at equal time"
       ]
     },
     {
@@ -668,6 +823,13 @@
           "label": "Qwen · Qwen3.5-Omni (2026)",
           "url": "https://arxiv.org/abs/2604.15804"
         }
+      ],
+      "summary": "Silence carries timing information even when it contains no words.",
+      "comparison": [
+        "Full pauses",
+        "Compressed pauses",
+        "Keep timing markers",
+        "Speaker accuracy"
       ]
     },
     {
@@ -693,6 +855,12 @@
           "label": "DeepSeek · Engram (2026)",
           "url": "https://arxiv.org/abs/2601.07372"
         }
+      ],
+      "summary": "Two expensive components may solve overlapping parts of long-context recall.",
+      "comparison": [
+        "Dense vs sparse",
+        "Memory on vs off",
+        "Recall by distance"
       ]
     },
     {
@@ -714,6 +882,13 @@
           "label": "Muennighoff et al. · Scaling Data-Constrained Language Models",
           "url": "https://arxiv.org/abs/2305.16264"
         }
+      ],
+      "summary": "A lab runs out of carefully reviewed text. Should it repeat that material or widen the collection?",
+      "comparison": [
+        "Repeat reviewed text",
+        "Fresh broad text",
+        "Equal mix",
+        "Held-out loss"
       ]
     },
     {
@@ -735,6 +910,12 @@
           "label": "Hoffmann et al. · Training Compute-Optimal Large Language Models",
           "url": "https://arxiv.org/abs/2203.15556"
         }
+      ],
+      "summary": "The team paying for training may also have to serve millions of answers. That changes which model is cheapest.",
+      "comparison": [
+        "Small model, more tokens",
+        "Large model, fewer tokens",
+        "Lifetime cost"
       ]
     },
     {
@@ -760,6 +941,13 @@
           "label": "DeepSeek · mHC (2025)",
           "url": "https://arxiv.org/abs/2512.24880"
         }
+      ],
+      "summary": "A warning is useful only if it arrives before the loss jumps.",
+      "comparison": [
+        "Attention logits",
+        "Gradients",
+        "Residuals",
+        "Warning lead time"
       ]
     },
     {
@@ -781,6 +969,13 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "A stable run might pay for stability with weaker updates on difficult batches.",
+      "comparison": [
+        "No clipping",
+        "Moderate clipping",
+        "Strict clipping",
+        "Stability and loss"
       ]
     },
     {
@@ -802,6 +997,13 @@
           "label": "Ai2 · Olmo 3 (2025)",
           "url": "https://arxiv.org/abs/2512.13961"
         }
+      ],
+      "summary": "A resumed run can skip or repeat examples even if the weights restore correctly.",
+      "comparison": [
+        "Exact restart",
+        "Reshuffle data",
+        "Repeat last shard",
+        "Sample coverage"
       ]
     },
     {
@@ -827,6 +1029,12 @@
           "label": "Scaling Data-Constrained Language Models (2023)",
           "url": "https://arxiv.org/abs/2305.16264"
         }
+      ],
+      "summary": "A training example near the end of a run may have a shorter wait until evaluation.",
+      "comparison": [
+        "Cluster exposures",
+        "Space exposures",
+        "Recall over time"
       ]
     },
     {
@@ -852,6 +1060,12 @@
           "label": "Google DeepMind · Gemma 4 (2026)",
           "url": "https://arxiv.org/abs/2607.02770"
         }
+      ],
+      "summary": "Introducing images early changes which features develop alongside language.",
+      "comparison": [
+        "Mix from the start",
+        "Delay images",
+        "Visual transfer"
       ]
     },
     {
@@ -877,6 +1091,12 @@
           "label": "Meta · Byte Latent Transformer (2024)",
           "url": "https://arxiv.org/abs/2412.09871"
         }
+      ],
+      "summary": "Short documents often share a context even when their topics are unrelated.",
+      "comparison": [
+        "Allow cross-document links",
+        "Block links",
+        "False associations"
       ]
     },
     {
@@ -902,6 +1122,12 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "Rare examples may contribute differently when updates average many more documents.",
+      "comparison": [
+        "Vary batch size",
+        "Vary rare data share",
+        "Rare-domain loss"
       ]
     },
     {
@@ -927,6 +1153,12 @@
           "label": "Ai2 · Olmo 3 (2025)",
           "url": "https://arxiv.org/abs/2512.13961"
         }
+      ],
+      "summary": "Long batches cost more, yet a late switch may leave too little time to adapt.",
+      "comparison": [
+        "Gradual increase",
+        "Late switch",
+        "Long-range accuracy"
       ]
     },
     {
@@ -952,6 +1184,12 @@
           "label": "Ai2 · Olmo 3 (2025)",
           "url": "https://arxiv.org/abs/2512.13961"
         }
+      ],
+      "summary": "Teams often change the corpus and optimizer together.",
+      "comparison": [
+        "Vary learning rate",
+        "Vary data quality",
+        "Change in loss"
       ]
     },
     {
@@ -977,6 +1215,12 @@
           "label": "Hugging Face · FineWeb2 (2025)",
           "url": "https://arxiv.org/abs/2506.20920"
         }
+      ],
+      "summary": "A domain corpus can be concentrated in one language.",
+      "comparison": [
+        "Domain text alone",
+        "Add multilingual replay",
+        "Language retention"
       ]
     },
     {
@@ -1002,6 +1246,12 @@
           "label": "NoLiMa (2025)",
           "url": "https://arxiv.org/abs/2502.05167"
         }
+      ],
+      "summary": "A novel and a chat can have the same length but very different dependencies.",
+      "comparison": [
+        "Long books",
+        "Long dialogues",
+        "Evidence retrieval"
       ]
     },
     {
@@ -1027,6 +1277,12 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "A lab may discover additional data just after finishing its learning-rate decay.",
+      "comparison": [
+        "Warm restart",
+        "Keep final rate",
+        "Recovery time"
       ]
     },
     {
@@ -1052,6 +1308,12 @@
           "label": "LLMs Get Lost in Multi-Turn Conversation (2025)",
           "url": "https://arxiv.org/abs/2505.06120"
         }
+      ],
+      "summary": "A correct answer can depend on the date in the question.",
+      "comparison": [
+        "Current entries",
+        "Dated history",
+        "Accuracy by date"
       ]
     },
     {
@@ -1077,6 +1339,12 @@
           "label": "DeepSeek · R1 (2025)",
           "url": "https://arxiv.org/abs/2501.12948"
         }
+      ],
+      "summary": "The same solution can be read as a document or taught as a reply.",
+      "comparison": [
+        "Read as documents",
+        "Teach as answers",
+        "New math templates"
       ]
     },
     {
@@ -1102,6 +1370,12 @@
           "label": "Mid-training survey (2025)",
           "url": "https://arxiv.org/abs/2510.06826"
         }
+      ],
+      "summary": "A lab may have separate code and language continuations of the same model.",
+      "comparison": [
+        "Merge checkpoints",
+        "Train jointly",
+        "Specialist skills"
       ]
     },
     {
@@ -1123,6 +1397,13 @@
           "label": "Zhang et al. · Instruction diversity",
           "url": "https://arxiv.org/abs/2410.04717"
         }
+      ],
+      "summary": "A team has one more annotation budget. It can cover unfamiliar domains or collect more failures from the current product.",
+      "comparison": [
+        "Hard familiar tasks",
+        "New domains",
+        "Equal mix",
+        "Generalization"
       ]
     },
     {
@@ -1148,6 +1429,12 @@
           "label": "Google DeepMind · Gemma 4 (2026)",
           "url": "https://arxiv.org/abs/2607.02770"
         }
+      ],
+      "summary": "The Kimi recipe raises a practical question for teams without labeled images.",
+      "comparison": [
+        "Text alone",
+        "Visual replay",
+        "Visual retention"
       ]
     },
     {
@@ -1173,6 +1460,12 @@
           "label": "OpenAI · gpt-oss (2025)",
           "url": "https://arxiv.org/abs/2508.10925"
         }
+      ],
+      "summary": "An example may transmit a preference unrelated to the requested task.",
+      "comparison": [
+        "Original formatting",
+        "Normalized formatting",
+        "Style transfer"
       ]
     },
     {
@@ -1198,6 +1491,13 @@
           "label": "Qwen · Qwen3 (2025)",
           "url": "https://arxiv.org/abs/2505.09388"
         }
+      ],
+      "summary": "Long demonstrations use space that could hold more examples.",
+      "comparison": [
+        "Full solutions",
+        "Short solutions",
+        "Final answers",
+        "Transfer per token"
       ]
     },
     {
@@ -1223,6 +1523,12 @@
           "label": "DeepSeek · V3.2 (2025)",
           "url": "https://arxiv.org/abs/2512.02556"
         }
+      ],
+      "summary": "Perfect examples never show an agent how to recover from an empty result.",
+      "comparison": [
+        "Perfect traces",
+        "Recovery examples",
+        "Successful retries"
       ]
     },
     {
@@ -1248,6 +1554,13 @@
           "label": "Google DeepMind · Gemma 4 (2026)",
           "url": "https://arxiv.org/abs/2607.02770"
         }
+      ],
+      "summary": "A user asking for a simple conversion may value speed over a worked solution.",
+      "comparison": [
+        "Always fast",
+        "Always slow",
+        "Learned switch",
+        "Accuracy and latency"
       ]
     },
     {
@@ -1273,6 +1586,13 @@
           "label": "DeepSeek · V3.2 (2025)",
           "url": "https://arxiv.org/abs/2512.02556"
         }
+      ],
+      "summary": "Long documentation can hide which arguments actually matter.",
+      "comparison": [
+        "Full manual",
+        "Signatures",
+        "Excerpts",
+        "Valid calls"
       ]
     },
     {
@@ -1298,6 +1618,12 @@
           "label": "Direct Preference Optimization (2023)",
           "url": "https://arxiv.org/abs/2305.18290"
         }
+      ],
+      "summary": "A vague scheduling request needs a question before it needs an answer.",
+      "comparison": [
+        "Teach by example",
+        "Rank alternatives",
+        "Clarification quality"
       ]
     },
     {
@@ -1323,6 +1649,12 @@
           "label": "Hugging Face · FineWeb2 (2025)",
           "url": "https://arxiv.org/abs/2506.20920"
         }
+      ],
+      "summary": "A literal translation can preserve facts while sounding wrong for the setting.",
+      "comparison": [
+        "Translated prompts",
+        "Local prompts",
+        "Register errors"
       ]
     },
     {
@@ -1344,6 +1676,12 @@
           "label": "Prelude 9B · Hemma v0.1",
           "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-sv-hemma-v0.1/#check"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Step 800",
+        "Step 1,200",
+        "Blind editing wins"
       ]
     },
     {
@@ -1369,6 +1707,12 @@
           "label": "Inkling 2 Mini · Hemma v0.1",
           "url": "https://learn.renaissancelabs.eu/recipes/inkling-2-mini-sv-hemma-v0.1/#check"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Base models",
+        "Tuned models",
+        "New grammar pairs"
       ]
     },
     {
@@ -1390,6 +1734,12 @@
           "label": "Prelude 9B · Hemma v0.2",
           "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-sv-hemma-v0.2/#check"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Original wording",
+        "Three paraphrases",
+        "Consistent recall"
       ]
     },
     {
@@ -1415,6 +1765,13 @@
           "label": "Judging the Judges (2024)",
           "url": "https://arxiv.org/abs/2406.07791"
         }
+      ],
+      "summary": "A subtle difference may provide a better lesson or just more label noise.",
+      "comparison": [
+        "Close pairs",
+        "Obvious pairs",
+        "Mixed pairs",
+        "Human win rate"
       ]
     },
     {
@@ -1440,6 +1797,12 @@
           "label": "Judging the Judges (2024)",
           "url": "https://arxiv.org/abs/2406.07791"
         }
+      ],
+      "summary": "Long answers often contain both useful context and repetition.",
+      "comparison": [
+        "Raw pairs",
+        "Match lengths",
+        "Completeness"
       ]
     },
     {
@@ -1461,6 +1824,13 @@
           "label": "Direct Preference Optimization (2023)",
           "url": "https://arxiv.org/abs/2305.18290"
         }
+      ],
+      "summary": "Removing ties may hide groups of answers users consider interchangeable.",
+      "comparison": [
+        "Discard ties",
+        "Another vote",
+        "Equal probability",
+        "Calibration"
       ]
     },
     {
@@ -1486,6 +1856,12 @@
           "label": "Ai2 · Olmo 3 (2025)",
           "url": "https://arxiv.org/abs/2512.13961"
         }
+      ],
+      "summary": "A model may have passed through several supervised stages before ranking begins.",
+      "comparison": [
+        "Recent reference",
+        "Earlier reference",
+        "Preference gains"
       ]
     },
     {
@@ -1511,6 +1887,12 @@
           "label": "Language Matters (2025)",
           "url": "https://arxiv.org/abs/2505.17407"
         }
+      ],
+      "summary": "A global majority may disagree with readers fluent in the requested language.",
+      "comparison": [
+        "Pooled ratings",
+        "Local panels",
+        "Local preferences"
       ]
     },
     {
@@ -1536,6 +1918,12 @@
           "label": "Direct Preference Optimization (2023)",
           "url": "https://arxiv.org/abs/2305.18290"
         }
+      ],
+      "summary": "Swapping two answers can change the label used for training.",
+      "comparison": [
+        "One order",
+        "Both orders",
+        "Human preference"
       ]
     },
     {
@@ -1562,6 +1950,12 @@
           "label": "Cai et al. · Curriculum learning",
           "url": "https://arxiv.org/abs/2606.22317"
         }
+      ],
+      "summary": "A trained model wins on the first attempt. Give the base model hundreds of tries and the gap can disappear.",
+      "comparison": [
+        "Base checkpoint",
+        "Reward-trained model",
+        "Success at k tries"
       ]
     },
     {
@@ -1588,6 +1982,12 @@
           "label": "DeepSeek · R1 (2025)",
           "url": "https://arxiv.org/abs/2501.12948"
         }
+      ],
+      "summary": "A stronger policy can produce answers outside the original comparison set.",
+      "comparison": [
+        "Frozen scorer",
+        "Refresh labels",
+        "Rank agreement"
       ]
     },
     {
@@ -1613,6 +2013,12 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "A correct intermediate step can be useful even if the final booking fails.",
+      "comparison": [
+        "Final reward",
+        "Milestone rewards",
+        "Completed bookings"
       ]
     },
     {
@@ -1638,6 +2044,12 @@
           "label": "Scaling test-time compute (2024)",
           "url": "https://arxiv.org/abs/2408.03314"
         }
+      ],
+      "summary": "An equal sampling budget can buy depth or breadth.",
+      "comparison": [
+        "Uniform attempts",
+        "Focus on hard cases",
+        "New tasks solved"
       ]
     },
     {
@@ -1663,6 +2075,12 @@
           "label": "Mehta & Chen · Expert tasks on Nemotron 3.5 Super (2026)",
           "url": "https://arxiv.org/abs/2611.22161"
         }
+      ],
+      "summary": "An agent trained on clean responses may struggle with ordinary delays.",
+      "comparison": [
+        "Clean simulator",
+        "Realistic variation",
+        "Transfer success"
       ]
     },
     {
@@ -1688,6 +2106,12 @@
           "label": "Qwen · Qwen3.5-Omni (2026)",
           "url": "https://arxiv.org/abs/2604.15804"
         }
+      ],
+      "summary": "A model may solve a chart task by reading the caption alone.",
+      "comparison": [
+        "Text rewards",
+        "Joint rewards",
+        "Changed chart values"
       ]
     },
     {
@@ -1709,6 +2133,13 @@
           "label": "DeepSeek · R1 (2025)",
           "url": "https://arxiv.org/abs/2501.12948"
         }
+      ],
+      "summary": "Even a small fraction of rejected correct answers might penalize an entire solution style.",
+      "comparison": [
+        "Clean verifier",
+        "Random errors",
+        "Systematic errors",
+        "Valid solutions"
       ]
     },
     {
@@ -1734,6 +2165,12 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "A policy can learn an interface quickly and forget it during the next task.",
+      "comparison": [
+        "Blocked practice",
+        "Interleaved practice",
+        "Skill retention"
       ]
     },
     {
@@ -1759,6 +2196,12 @@
           "label": "DeepSeek · R1 (2025)",
           "url": "https://arxiv.org/abs/2501.12948"
         }
+      ],
+      "summary": "Task performance and oversight quality can change at different rates.",
+      "comparison": [
+        "Answers only",
+        "Answers and traces",
+        "Error detection"
       ]
     },
     {
@@ -1784,6 +2227,12 @@
           "label": "Moonshot AI · Kimi K2 (2025)",
           "url": "https://arxiv.org/abs/2507.20534"
         }
+      ],
+      "summary": "Parallel workers can repeat the same work and spend more tokens than one agent.",
+      "comparison": [
+        "One agent",
+        "Parallel workers",
+        "Coverage per second"
       ]
     },
     {
@@ -1809,6 +2258,13 @@
           "label": "DeepSeek · R1 (2025)",
           "url": "https://arxiv.org/abs/2501.12948"
         }
+      ],
+      "summary": "A universal length penalty treats a difficult proof like a simple lookup.",
+      "comparison": [
+        "Fixed cap",
+        "Length penalty",
+        "Request more tokens",
+        "Accuracy by difficulty"
       ]
     },
     {
@@ -1839,6 +2295,13 @@
           "label": "mCoT experiments and data",
           "url": "https://github.com/Betswish/mCoT-XReasoning"
         }
+      ],
+      "summary": "A Swedish user asks a question. Should the model work through it in Swedish, switch to English, or choose for itself?",
+      "comparison": [
+        "Swedish reasoning",
+        "English reasoning",
+        "Model chooses",
+        "Answer accuracy"
       ]
     },
     {
@@ -1860,6 +2323,13 @@
           "label": "Laban et al. · Multi-turn conversations",
           "url": "https://arxiv.org/abs/2505.06120"
         }
+      ],
+      "summary": "A user adds a crucial requirement halfway through a conversation. The assistant acknowledges it, then ships the original plan.",
+      "comparison": [
+        "Continue chat",
+        "Restart with messages",
+        "Restart with summary",
+        "Constraints satisfied"
       ]
     },
     {
@@ -1881,6 +2351,13 @@
           "label": "Modarressi et al. · NoLiMa",
           "url": "https://arxiv.org/abs/2502.05167"
         }
+      ],
+      "summary": "A model finds an exact quote in a book. Can it find the same evidence when the question shares no keywords with it?",
+      "comparison": [
+        "Direct wording",
+        "Indirect wording",
+        "Supply evidence",
+        "Retrieval accuracy"
       ]
     },
     {
@@ -1901,6 +2378,13 @@
           "label": "Snell et al. · Scaling test-time compute",
           "url": "https://arxiv.org/abs/2408.03314"
         }
+      ],
+      "summary": "With the same inference budget, a lab can buy one long attempt, several short attempts or a revision.",
+      "comparison": [
+        "One long attempt",
+        "Majority vote",
+        "Adaptive revision",
+        "Accuracy per token"
       ]
     },
     {
@@ -1926,6 +2410,13 @@
           "label": "Study code and data",
           "url": "https://github.com/kortukov/realistic_knowledge_conflicts/"
         }
+      ],
+      "summary": "A handbook changes a rule. The old rule still appears in the revision history, and the assistant quotes it as current.",
+      "comparison": [
+        "New rule only",
+        "Dated versions",
+        "Status labels",
+        "Correct version"
       ]
     },
     {
@@ -1951,6 +2442,13 @@
           "label": "Scaling test-time compute (2024)",
           "url": "https://arxiv.org/abs/2408.03314"
         }
+      ],
+      "summary": "Three agents may all miss the same passage if they read identical material.",
+      "comparison": [
+        "Same evidence",
+        "Split evidence",
+        "Shuffle documents",
+        "Shared omissions"
       ]
     },
     {
@@ -1976,6 +2474,13 @@
           "label": "NoLiMa (2025)",
           "url": "https://arxiv.org/abs/2502.05167"
         }
+      ],
+      "summary": "A detail that looks irrelevant today may become crucial five turns later.",
+      "comparison": [
+        "Recent tokens",
+        "Attention ranking",
+        "Summaries",
+        "Recall by age"
       ]
     },
     {
@@ -2001,6 +2506,12 @@
           "label": "Qwen · Qwen3 (2025)",
           "url": "https://arxiv.org/abs/2505.09388"
         }
+      ],
+      "summary": "Readers may want a local explanation even when another language gives better answers.",
+      "comparison": [
+        "Native reasoning",
+        "Translate explanation",
+        "Missing assumptions"
       ]
     },
     {
@@ -2026,6 +2537,13 @@
           "label": "Qwen · Qwen3.5-Omni (2026)",
           "url": "https://arxiv.org/abs/2604.15804"
         }
+      ],
+      "summary": "A high-resolution crop can help read an axis while hiding the rest of the chart.",
+      "comparison": [
+        "Resize",
+        "Crop",
+        "Thumbnail and crop",
+        "Extraction accuracy"
       ]
     },
     {
@@ -2047,6 +2565,13 @@
           "label": "OpenAI · gpt-oss (2025)",
           "url": "https://arxiv.org/abs/2508.10925"
         }
+      ],
+      "summary": "Calling a tool costs time and introduces another chance to copy a number incorrectly.",
+      "comparison": [
+        "Always call",
+        "Never call",
+        "Call if uncertain",
+        "Numerical accuracy"
       ]
     },
     {
@@ -2072,6 +2597,12 @@
           "label": "LLMs Get Lost in Multi-Turn Conversation (2025)",
           "url": "https://arxiv.org/abs/2505.06120"
         }
+      ],
+      "summary": "A playful voice may linger when a later request needs a precise answer.",
+      "comparison": [
+        "Continue chat",
+        "Restart from summary",
+        "Tone carryover"
       ]
     },
     {
@@ -2093,6 +2624,13 @@
           "label": "Paper 05 · Long context",
           "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_05_swedish-long-context-positional-bias/"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Original order",
+        "Random chunks",
+        "Ranked chunks",
+        "Evidence recovered"
       ]
     },
     {
@@ -2117,6 +2655,12 @@
           "label": "Wang et al. · Auditing solved issues",
           "url": "https://arxiv.org/abs/2503.15223"
         }
+      ],
+      "summary": "A coding agent can pass every test while leaving the user’s problem intact.",
+      "comparison": [
+        "Original tests",
+        "New boundary tests",
+        "False passes"
       ]
     },
     {
@@ -2142,6 +2686,12 @@
           "label": "Lanham et al. · Measuring faithfulness",
           "url": "https://arxiv.org/abs/2307.13702"
         }
+      ],
+      "summary": "A reviewer sees a convincing explanation. It may leave out the clue that changed the answer.",
+      "comparison": [
+        "Read explanation",
+        "Compare answers",
+        "Hint detection"
       ]
     },
     {
@@ -2166,6 +2716,13 @@
           "label": "Zheng et al. · MT-Bench and Chatbot Arena",
           "url": "https://arxiv.org/abs/2306.05685"
         }
+      ],
+      "summary": "A leaderboard can move because the evaluator prefers a particular position, especially when answers are close.",
+      "comparison": [
+        "Original order",
+        "Reverse order",
+        "Human review",
+        "Ranking stability"
       ]
     },
     {
@@ -2188,6 +2745,12 @@
           "label": "Ai2 · Olmo 3 (2025)",
           "url": "https://arxiv.org/abs/2512.13961"
         }
+      ],
+      "summary": "A final benchmark score hides gains that appeared earlier and later vanished.",
+      "comparison": [
+        "Plain completion",
+        "Chat prompt",
+        "First lasting gain"
       ]
     },
     {
@@ -2213,6 +2776,12 @@
           "label": "DataComp-LM (2024)",
           "url": "https://arxiv.org/abs/2406.11794"
         }
+      ],
+      "summary": "Collecting near copies of missed examples can inflate the score without improving the skill.",
+      "comparison": [
+        "Frequent errors",
+        "Distinct causes",
+        "New template gains"
       ]
     },
     {
@@ -2238,6 +2807,13 @@
           "label": "Judging the Judges (2024)",
           "url": "https://arxiv.org/abs/2406.07791"
         }
+      ],
+      "summary": "Random sampling and disagreement sampling can yield very different estimates of quality.",
+      "comparison": [
+        "Random audits",
+        "Disagreement",
+        "Mixed strategy",
+        "Errors per hour"
       ]
     },
     {
@@ -2263,6 +2839,12 @@
           "label": "Qwen · Qwen3.5-Omni (2026)",
           "url": "https://arxiv.org/abs/2604.15804"
         }
+      ],
+      "summary": "A plausible description can receive high marks even when it contradicts a chart.",
+      "comparison": [
+        "Text judge",
+        "Vision judge",
+        "False acceptance"
       ]
     },
     {
@@ -2288,6 +2870,12 @@
           "label": "Hugging Face · FineWeb2 (2025)",
           "url": "https://arxiv.org/abs/2506.20920"
         }
+      ],
+      "summary": "The source question may already appear in another language in the training corpus.",
+      "comparison": [
+        "Translated items",
+        "New matched items",
+        "Score difference"
       ]
     },
     {
@@ -2313,6 +2901,13 @@
           "label": "Mid-training survey (2025)",
           "url": "https://arxiv.org/abs/2510.06826"
         }
+      ],
+      "summary": "Full evaluations can cost more than teams can afford at every training step.",
+      "comparison": [
+        "Fixed intervals",
+        "Loss triggers",
+        "Rotating tasks",
+        "Detection delay"
       ]
     },
     {
@@ -2338,6 +2933,12 @@
           "label": "OpenAI · Monitoring Monitorability (2025)",
           "url": "https://arxiv.org/abs/2512.18311"
         }
+      ],
+      "summary": "A higher average can conceal a new failure on a small but important task family.",
+      "comparison": [
+        "Average threshold",
+        "Task thresholds",
+        "Missed regressions"
       ]
     },
     {
@@ -2359,6 +2960,12 @@
           "label": "Prelude 9B · Hallucination R2",
           "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-hallucination-r2/#check"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Default prompt",
+        "Conditional refusal",
+        "Fabrication and refusals"
       ]
     },
     {
@@ -2380,6 +2987,13 @@
           "label": "Paper 08 · In-context learning",
           "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_08_in-context-order-and-label-bias-swedish-llm/"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Raw scoring",
+        "Robust parsing",
+        "Human labels",
+        "Classification errors"
       ]
     },
     {
@@ -2401,6 +3015,12 @@
           "label": "Qwen3 1.7B · Swedish decisions",
           "url": "https://learn.renaissancelabs.eu/recipes/swedish-decision-qwen3-1.7b-mlx/#gaps"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "ISO dates",
+        "Swedish words",
+        "Decision flips"
       ]
     },
     {
@@ -2422,6 +3042,12 @@
           "label": "Paper 09 · User pressure",
           "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Free response",
+        "One word",
+        "False agreement"
       ]
     },
     {
@@ -2443,6 +3069,12 @@
           "label": "Paper 33 · Plain language",
           "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/"
         }
+      ],
+      "summary": "",
+      "comparison": [
+        "Plain rewrite",
+        "Check and revise",
+        "Conditions preserved"
       ]
     }
   ]
