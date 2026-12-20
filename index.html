@@ -9,23 +9,25 @@
 <body><a class="skip" href="#catalog">Skip to questions</a>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
-<main><section class="intro"><div><div class="preview">Preview</div><h1>Open Research</h1>
-<p><span id="introText">Explore 20 research areas and 100 questions across the training loop.</span></p></div></section>
-<section class="atlas" hidden aria-label="Research map">
-<div class="maphead"><h2>The training loop</h2><div class="modes"><button id="overview" aria-pressed="true">Overview</button><button aria-pressed="true" id="loop">Process</button><button aria-pressed="false" id="network">Connections</button></div><button id="reset">All questions</button></div>
-<div class="spread">
-<svg class="branches" aria-hidden="true"></svg><div class="topics"></div><div class="plot"><svg></svg><output hidden></output></div>
-<div class="panel">
-<p class="legend">Follow the arrows from data to evaluation. Each dot is a research question. Select a stage to explore it.</p>
-<div class="stepper"><button id="back" aria-label="Previous stage">←</button><button id="step"></button><button id="forward" aria-label="Next stage">→</button></div><div class="handoff"></div><div class="pager"><small></small><button class="prev" aria-label="Previous question">←</button><button class="next" aria-label="Next question">→</button></div>
-<div aria-live="polite"><h3></h3><p class="desc"></p><div class="route"></div><a href="#catalog">Read the experiment ↓</a></div>
-</div></div>
-<div class="spotlight"></div><div class="insight" aria-live="polite"></div>
+<main>
+<section class="intro"><div><h1>Open Research</h1><span>Preview</span></div>
+<p>Choose a stage of model training to explore the questions behind it.</p></section>
+<section class="explorer" hidden aria-label="Training loop">
+<div class="wheel">
+<svg viewBox="-270 -270 540 540" aria-hidden="true"><g class="track"></g><g class="cursor"></g><g class="art"></g><g class="connections"></g></svg>
+<div class="centre"><span></span><strong></strong></div>
+</div>
+<div class="examples">
+<div class="heading"><h2 id="stage"></h2><button id="prev" aria-label="Previous stage">←</button><button id="next" aria-label="Next stage">→</button></div>
+<div id="featured" aria-live="polite"></div>
+<div class="browse"><a href="#catalog" id="stageList"></a><a href="#catalog" id="all">All 100 questions ↓</a></div>
+</div>
 </section>
+<dialog aria-labelledby="question"><div class="bar"><span></span><button aria-label="Close question">×</button></div><article></article></dialog>
 <section id="catalog" aria-label="Research questions">
 <h2 class="listTitle">Research questions</h2><p class="note">These are proposed studies inspired by published work. The papers provide context. Some questions may already have partial answers.</p>
-<div class="tools" hidden><div class="filters" role="group" aria-label="Filter by source"><button data-type="all" aria-pressed="true">All <small>100</small></button><button data-type="field" aria-pressed="false">Across the field <small>89</small></button><button data-type="lab" aria-pressed="false">From the lab <small>11</small></button></div><div class="controls"><select aria-label="Filter by topic"></select><label><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg><input type="search" aria-label="Search current collection" placeholder="Search questions"></label></div></div>
-<p role="status"></p><button id="clear" hidden>Clear filters</button>
+<div class="tools" hidden><div class="filters" role="group" aria-label="Filter by source"><button data-type="all" aria-pressed="true">All <small>100</small></button><button data-type="field" aria-pressed="false">Across the field <small>89</small></button><button data-type="lab" aria-pressed="false">From the lab <small>11</small></button></div><div class="controls"><select aria-label="Filter by research area"></select><label><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg><input type="search" aria-label="Search questions" placeholder="Search questions"></label></div></div>
+<div class="scope"></div><p role="status"></p><button id="clear" hidden>Clear filters</button>
 <details data-area="Dataset construction" data-path="data base" id="synthetic-data" data-kind="Training" data-collection="field">
 <summary><span class="num">01</span><span class="text"><span class="meta">Data · Dataset construction</span><span class="title">How much human data should survive each round of synthetic training?</span></span><span class="plus" aria-hidden="true"></span></summary>
 <div class="brief"><span class="stakes">A lab can generate millions of new examples. Which original examples can it afford to drop?</span><p class="trail">Data · Pre-training</p><h2>Published evidence</h2><p>Shumailov and colleagues showed that rare patterns can disappear during recursive training. Gerstgrasser and colleagues showed how accumulating data can avoid collapse in their settings. Keeping everything gets expensive. Which retention policy protects the long tail under a fixed budget?</p>
@@ -825,7 +827,7 @@
 <h2>A proposed experiment</h2><p>Create fictional decisions containing exceptions, deadlines and obligations. Compare a plain rewrite with one followed by a check for missing conditions. Have independent readers recover the required action and deadline from each version.</p>
 <h2>How to evaluate the result</h2><p>Report how often every condition survives and how often readers identify the right action. Compare these with the LIX readability score and publish a counterexample.</p>
 <p class="need"><strong>Getting started</strong> Synthetic texts, a text model and Swedish readers.</p>
-<div class="links"><a href="#clarity">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details></section>
+<div class="links"><a href="#clarity">Link to this question</a><a href="#share">Share a result ↓</a></div></div></details><button id="more" hidden>Show more questions</button></section>
 <section id="share"><h2>Share a result</h2><p>Tell us which question you investigated. Include the model revision, data, settings and scores for both the baseline and your experiment. Link to code or a public run card so another lab can repeat it. A result that shows no improvement is useful too.</p>
 <a class="cta" href="https://discord.gg/6JUezWZbAm">Join the Discord</a></section></main>
 <footer><a href="https://renaissancelabs.eu/">Renaissance Labs</a><a href="https://labs.renaissancelabs.eu/">Labs Atlas ↗</a></footer>
