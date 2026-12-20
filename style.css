@@ -218,7 +218,6 @@ h1{font-size:11.5vw}
 .plot .trace{fill-opacity:1;stroke-width:3;stroke-opacity:1}
 .plot .sector{font:600 17px var(--sans)}
 .plot .total{fill:var(--ink-soft);font:15px var(--sans)}
-.sector.lit path:first-child,.sector[aria-pressed=true] path:first-child{stroke-width:17}
 .star:hover circle:last-of-type,.star.current circle:last-of-type{fill:currentColor;r:8px}
 .panel{padding-right:14px}
 .legend,.desc{font-size:16px;line-height:1.55;color:var(--ink-soft)}
@@ -242,3 +241,34 @@ h1{font-size:11.5vw}
 .plot{position:relative}
 .plot output{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:14px;max-width:270px;padding:8px 13px;border-radius:4px;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.plot [role=button]{transition:none}}
+.modes,.stepper{display:flex;align-items:center}
+.modes{gap:20px;margin-right:auto;margin-left:20px}
+.modes button{font-size:15px;padding:7px 0;color:var(--ink-soft);border-bottom:2px solid transparent}
+.modes [aria-pressed=true]{color:var(--ink);border-color:var(--gold)}
+.stepper{justify-content:space-between;margin-top:12px}
+#step{font:400 25px var(--serif)}
+#back,#forward{font-size:22px;width:36px;height:40px}
+.handoff{font-size:16px;line-height:1.5;margin:8px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.legend{margin:0;padding:0;border:none;font-size:14px}
+.listTitle{font-size:36px}
+.note{font-size:16px;color:var(--ink-soft);max-width:65ch;margin:6px 0 20px}
+.plot .blade{fill-opacity:.13;stroke:currentColor;stroke-width:1}
+.plot .sector:is(.lit,.active,[aria-pressed=true]) .blade{fill-opacity:1;stroke-width:1}
+.plot .sector:is(.lit,.active,[aria-pressed=true]) .icon{stroke:var(--paper)}
+.plot .blade,.plot .icon{transition:fill-opacity .25s,stroke .25s}
+.plot .sector{font-size:16px}
+.plot .total{font-size:13px;font-variant-numeric:tabular-nums}
+.atlas:not(.network) .bands,.network .process>g:first-child,.network .icon{display:none}
+.network .blade,.atlas:not(.network) .rim{display:none}
+.network .bands{pointer-events:all}
+.network .sector.lit .rim{stroke-width:14}
+.plot .sector text:first-of-type{font-size:16px}
+.network .sector text{cursor:pointer}
+.plot .star.current circle:last-of-type{r:5px}
+@media(max-width:850px){.maphead{flex-wrap:wrap;align-items:center;gap:8px}.modes{order:3;flex-basis:100%;margin:0}.plot .sector{font-size:19px}.legend{text-align:center}.plot .total{font-size:15px}}
+@media(max-width:850px){
+.plot .sector text:first-of-type{font-size:18px}
+.plot .total{font-size:15px}
+.stepper{gap:4px}
+#step{font-size:21px}
+}

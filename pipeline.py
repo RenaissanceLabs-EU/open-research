@@ -2,16 +2,19 @@
 stages = {
     'data': ('Data', 'Which examples should we collect, repeat or leave out?'),
     'tokens': ('Tokenization', 'How does breaking text into tokens change what fits in a model’s context?'),
+    'arch': ('Architecture', 'Which parts of a model should store facts, route work or attend to distant evidence?'),
     'base': ('Pre-training', 'How should a lab divide compute between model size, fresh text and repeated examples?'),
-    'sft': ('Fine-tuning', 'What changes when we teach a base model by example?'),
-    'align': ('Preferences & RL', 'How do preference pairs and verifiable rewards shape the answers a model produces?'),
+    'mid': ('Mid-training', 'Which capabilities should we strengthen before instruction tuning?'),
+    'sft': ('Supervised tuning', 'What changes when we teach a base model by example?'),
+    'align': ('Preferences', 'Which answers should the model learn to prefer, and whose judgments count?'),
+    'rl': ('Reinforcement learning', 'Which rewards teach a policy to solve unfamiliar tasks?'),
     'inference': ('Inference', 'How do prompts, retrieval and extra computation change an answer at run time?'),
     'eval': ('Evaluation', 'How can we tell a genuine improvement from a change in scoring?'),
 }
 # First stage is the primary research question. Later stages are related decisions.
 paths = {
     'thinking-language':'inference tokens eval',
-    'rl-reach':'align base inference eval',
+    'rl-reach':'rl base inference eval',
     'conversation':'inference eval',
     'synthetic-data':'data base',
     'code-tests':'eval',

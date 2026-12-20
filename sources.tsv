@@ -1,0 +1,30 @@
+web|2506.20920|Hugging Face · FineWeb2|FineWeb2 adapts filtering and deduplication to different languages.
+dc|2406.11794|DataComp-LM|DataComp-LM found that model-based filtering was an important part of its pre-training recipe.
+byte|2412.09871|Meta · Byte Latent Transformer|BLT groups bytes into patches using uncertainty about the next byte to decide where to split.
+mem|2601.07372|DeepSeek · Engram|Engram allocates some capacity to lookup tables for sequences of tokens and reports a trade-off between memory and expert computation.
+gem|2607.02770|Google DeepMind · Gemma 4|The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.
+qom|2604.15804|Qwen · Qwen3.5-Omni|Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.
+kimi|2602.02276|Moonshot AI · Kimi K2.5|Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples.
+swarm|2602.02276|Moonshot AI · Kimi K2.5|Kimi K2.5 includes an orchestration system that can delegate work to parallel agents.
+clip|2507.20534|Moonshot AI · Kimi K2|Kimi K2 used MuonClip to control large attention logits and reported no loss spikes in its pre-training run.
+env|2507.20534|Moonshot AI · Kimi K2|The K2 team combined interactions with simulated and real environments during reinforcement learning.
+res|2512.24880|DeepSeek · mHC|Manifold-constrained hyper-connections restrict how information mixes across residual streams to stabilize training.
+sparse|2512.02556|DeepSeek · V3.2|DeepSeek-V3.2 uses sparse attention to reduce the computational cost of processing long contexts.
+agent|2512.02556|DeepSeek · V3.2|The V3.2 report describes generating agent tasks at scale for post-training.
+flow|2512.13961|Ai2 · Olmo 3|Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.
+mid|2510.06826|Mid-training survey|The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning.
+moe|2508.10925|OpenAI · gpt-oss|The gpt-oss models route computation through a mixture of experts and were trained with distillation and reinforcement learning.
+tool|2508.10925|OpenAI · gpt-oss|OpenAI trained gpt-oss for tool use, including Python and developer-defined functions.
+mon|2512.18311|OpenAI · Monitoring Monitorability|The authors found that monitoring reasoning traces could detect behavior missed by action-only monitoring in their tests.
+trait|2507.14805|Subliminal Learning|In controlled experiments, a student acquired a teacher’s preference for owls from seemingly unrelated number sequences.
+axis|2601.10387|The Assistant Axis|The authors identified a direction in model activations associated with the default assistant persona across several models.
+dpo|2305.18290|Direct Preference Optimization|DPO trains directly on pairs of preferred and rejected responses using a reference policy.
+r1|2501.12948|DeepSeek · R1|DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.
+qwen|2505.09388|Qwen · Qwen3|Qwen3 combines a thinking mode and a faster direct-answer mode in one model.
+scale|2305.16264|Scaling Data-Constrained Language Models|The authors observed little loss penalty for up to four passes over data in their compute-matched setting.
+judge|2406.07791|Judging the Judges|Position effects varied across judges and depended on the quality gap between answers.
+long|2502.05167|NoLiMa|In NoLiMa, long-context performance deteriorated when finding relevant passages required more than matching words.
+turn|2505.06120|LLMs Get Lost in Multi-Turn Conversation|In simulated conversations, models often stuck to assumptions they made before receiving the full task.
+lang|2505.17407|Language Matters|The reported effect of matching the reasoning language to the question differed between reasoning and cultural tasks.
+test|2408.03314|Scaling test-time compute|The preferred way to allocate inference compute varied with question difficulty in the authors’ experiments.
+expert|2611.22161|Mehta & Chen · Expert tasks on Nemotron 3.5 Super|Mehta and Chen trained separate adapters on five task families. Their document adapter gained eight points on AutomationBench despite training without API tools.

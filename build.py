@@ -2,10 +2,22 @@
 from pathlib import Path
 from html import escape
 import csv, json, re
+from html import unescape
 from pipeline import stages, paths
 root = Path(__file__).parent
 rows = list(csv.reader((root/'lab.tsv').read_text().splitlines(), delimiter='\t'))
 field = list(csv.reader((root/'field.tsv').read_text().splitlines(), delimiter='\t'))
+def table(name):
+    return csv.reader((root/name).read_text().splitlines(), delimiter='|')
+
+papers = {key: (identifier, label, finding) for key,identifier,label,finding in table('sources.tsv')}
+for slug, route, refs, question, stake, test, metric, needs in table('frontier.tsv'):
+    assert slug not in paths
+    paths[slug] = route
+    refs = [papers[key] for key in refs.split()]
+    evidence = ' '.join(finding for _,_,finding in refs)
+    links = ';'.join(f'{label} ({2000+int(identifier[:2])})|{identifier}' for identifier,label,_ in refs)
+    field.append([slug, stages[route.split()[0]][0], question, stake, evidence, test, metric, needs, links])
 learn = 'https://learn.renaissancelabs.eu/'
 out = '''<!doctype html>
 <html lang="en"><head>
@@ -19,19 +31,20 @@ out = '''<!doctype html>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
 <main><section class="intro"><div><div class="preview">Preview</div><h1>Open Research</h1>
-<p>Explore how choices in pre-training and post-training shape what a model learns and how it responds.</p></div></section>
+<p>100 research questions, from the first training example to the evaluation that shapes the next run.</p></div></section>
 <section class="atlas" hidden aria-label="Research map">
-<div class="maphead"><h2>Research map</h2><button id="reset">All questions</button></div>
+<div class="maphead"><h2>The training loop</h2><div class="modes"><button aria-pressed="true" id="loop">Process</button><button aria-pressed="false" id="network">Connections</button></div><button id="reset">All questions</button></div>
 <div class="spread">
 <div class="plot"><svg></svg><output hidden></output></div>
 <div class="panel">
-<p class="legend">Explore clockwise from Data. Select a dot for one question, a stage for its full set, or a ribbon for questions shared by two stages.</p>
-<div class="pager"><small></small><button class="prev" aria-label="Previous question">←</button><button class="next" aria-label="Next question">→</button></div>
+<p class="legend">Follow the arrows from data to evaluation. Each dot is a research question. Select a stage to explore it.</p>
+<div class="stepper"><button id="back" aria-label="Previous stage">←</button><button id="step"></button><button id="forward" aria-label="Next stage">→</button></div><div class="handoff"></div><div class="pager"><small></small><button class="prev" aria-label="Previous question">←</button><button class="next" aria-label="Next question">→</button></div>
 <div aria-live="polite"><h3></h3><p class="desc"></p><div class="route"></div><a href="#catalog">Read the experiment ↓</a></div>
 </div></div>
 <div class="insight" aria-live="polite"></div>
 </section>
 <section id="catalog" aria-label="Research questions">
+<h2 class="listTitle">Research questions</h2><p class="note">These are proposed studies inspired by published work. The papers provide context. Some questions may already have partial answers.</p>
 <div class="tools" hidden><div class="filters" role="group" aria-label="Filter by source">'''
 for value,name,count in [('all','All',len(field)+len(rows)),('field','Across the field',len(field)),('lab','From the lab',len(rows))]:
     out+=f'<button data-type="{value}" aria-pressed="{str(value=="all").lower()}">{name} <small>{count}</small></button>'
@@ -39,22 +52,22 @@ out+='''</div><div class="controls"><select aria-label="Filter by topic"></selec
 <p role="status"></p><button id="clear" hidden>Clear filters</button>'''
 ids=set()
 records=[]
-for pos,row in enumerate(field+rows):
+all_rows = sorted(field+rows, key=lambda row: list(stages).index(paths[row[0]].split()[0]))
+field_ids = {row[0] for row in field}
+for pos,row in enumerate(all_rows):
     lead=''
-    if pos<len(field):
+    if row[0] in field_ids:
         slug,kind,title,stakes,evidence,test,measure,needs,refs=map(escape,row)
         collection='field'
-        n=pos+1
         meta=kind
         lead=f'<span class="stakes">{stakes}</span>'
         links=[]
-        for ref in refs.split(';'):
-            label,target=ref.split('|')
+        for ref in row[-1].split(';'):
+            label,target=map(escape,ref.split('|'))
             if not target.startswith('https://'): target='https://arxiv.org/abs/'+target
             links.append(f'<a href="{target}">{label} ↗</a>')
         sources=''.join(links)
     else:
-        n=pos-len(field)+1
         collection='lab'
         slug,kind,source,url,title,evidence,test,measure,needs=map(escape,row)
         if not url.startswith('https://'): url=learn+'recipes/'+url.replace('#','/#')
@@ -66,12 +79,12 @@ for pos,row in enumerate(field+rows):
     ids.add(slug)
     route=paths[slug].split()
     assert len(set(route))==len(route) and set(route)<=stages.keys()
-    records.append(dict(id=slug,collection=collection,topic=kind,question=row[2] if collection=='field' else row[3],stages=route, evidence=row[4],experiment=row[5],measurement=row[6],requirements=row[7],sources=[dict(label=a,url=b) for b,a in re.findall(r'<a href="([^"]+)">([^<]+) ↗</a>',sources)]))
+    records.append(dict(id=slug,collection=collection,topic=kind,question=unescape(title), stages=route, evidence=unescape(evidence),experiment=unescape(test),measurement=unescape(measure),requirements=unescape(needs),sources=[dict(label=unescape(a),url=unescape(b)) for b,a in re.findall(r'<a href="([^"]+)">([^<]+) ↗</a>',sources)]))
     trail=' · '.join(escape(stages[k][0]) for k in route)
     out+=f'''
 <details data-path="{paths[slug]}" id="{slug}" data-kind="{kind}" data-collection="{collection}">
 <summary><span class="num">{pos+1:02}</span><span class="text"><span class="meta">{meta} · {escape(stages[route[0]][0]) if kind != stages[route[0]][0] else 'Across the field'}</span><span class="title">{title}</span>{lead}</span><span class="plus" aria-hidden="true"></span></summary>
-<div class="brief"><p class="trail">{trail}</p><h2>What the research shows</h2><p>{evidence}</p>
+<div class="brief"><p class="trail">{trail}</p><h2>Published evidence</h2><p>{evidence}</p>
 <div class="sources">{sources}</div>
 <h2>A proposed experiment</h2><p>{test}</p>
 <h2>How to evaluate the result</h2><p>{measure}</p>
@@ -83,6 +96,9 @@ out+='''</section>
 <footer><a href="https://renaissancelabs.eu/">Renaissance Labs</a><a href="https://labs.renaissancelabs.eu/">Labs Atlas ↗</a></footer>
 </body></html>'''
 assert set(paths)==ids
+assert len({r['question'] for r in records}) == len(records)
+assert all(r['sources'] and r['question'].endswith('?') for r in records)
+assert set(r['stages'][0] for r in records) == set(stages)
 out=out.replace('<script defer', '<script id="stages" type="application/json">'+json.dumps(stages)+'</script><script defer')
 (root/'index.html').write_text(out)
 (root/'questions.json').write_text(json.dumps(dict(stages=stages,questions=records),indent=2,ensure_ascii=False)+'\n')

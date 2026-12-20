@@ -40,7 +40,10 @@ clear.onclick = () => {switchList(kind); search.focus()}
 function reveal() {
   const item = document.getElementById(location.hash.slice(1))
   if (!item || item.tagName !== 'DETAILS') return
-  if (item.hidden) select([],false)
+  if (item.hidden) {
+    if (!matching(selection).includes(item)) {history.replaceState(null,'',location.pathname+location.hash);select([],false)}
+    else switchList('all')
+  }
   show(item)
   item.open = true
   item.scrollIntoView()
@@ -56,7 +59,7 @@ const paths = new Map(questions.map(q => [q, q.dataset.path.split(' ')]))
 const mobile = matchMedia('(max-width:850px)')
 let selection = []
 const matching = route => questions.filter(q => route.every(k => paths.get(q).includes(k)))
-const palette = ['#ac542a','#996e20','#28648b','#654d90','#b5485a','#147572','#425285']
+const palette = ['#a44f22','#986114','#82502a','#296398','#385395','#594695','#88396c','#a33b46','#236471','#195858']
 const NS = svg.namespaceURI
 const draw = (parent,name,attrs) => {
   const el=document.createElementNS(NS,name)
@@ -98,12 +101,12 @@ function activate(node,label,run){
 const defs=draw(svg,'defs',{})
 const grid=draw(svg,'g',{'pointer-events':'none',stroke:'#9d7f4b',fill:'none'})
 for(const r of [66,125,179,211,228])draw(grid,'circle',{cx:320,cy:287,r,opacity:.32,'stroke-dasharray':r===228?'1 4':'none','stroke-width':.8})
-for(let i=0;i<140;i++)draw(grid,'path',{d:'M'+polar(i/20,212)+'L'+polar(i/20,i%5?216:223),opacity:.58})
-const bands=draw(svg,'g',{})
+for(let i=0;i<200;i++)draw(grid,'path',{d:'M'+polar(i/20,212)+'L'+polar(i/20,i%5?216:223),opacity:.58})
+const bands=draw(svg,'g',{class:'bands'})
 const arcs=[]
 // Allocate a separate port on each stage for every shared group of questions.
 function port(i,j){
-  const neighbors=keys.map((_,n)=>(i+7-n)%7).filter(n=>n!==i&&matching([keys[i],keys[n]]).length)
+  const neighbors=keys.map((_,n)=>(i+keys.length-n)%keys.length).filter(n=>n!==i&&matching([keys[i],keys[n]]).length)
   const weights=neighbors.map(n=>Math.sqrt(matching([keys[i],keys[n]]).length))
   const sum=list=>list.reduce((a,b)=>a+b,0)
   const n=neighbors.indexOf(j)
@@ -123,35 +126,83 @@ keys.forEach((a,i)=>keys.slice(i+1).forEach(b=>{
   path.onmouseleave=path.onblur=()=>highlight(selection)
   arcs.push({path,pair})
 }))
+const names=['Data','Tokens','Design','Pre-training','Mid-training','Fine-tuning','Preferences','RL','Inference','Evaluation']
+const handoffs=[
+  'Collect and filter source material. Evaluation failures from the previous run help decide what to collect next.',
+  'Turn text, images or audio into units the model can process. Check coverage and cost before fixing the input format.',
+  'Choose how the model stores information and moves it between layers. Prototype the design before scaling up.',
+  'Train the base model on broad data. Watch the learning curves and keep checkpoints for later comparisons.',
+  'Refine the base with targeted data and longer sequences. Check which earlier abilities survive.',
+  'Teach the model how to respond using demonstrations. Generate candidate answers for people to compare.',
+  'Collect rankings and train on preferred answers. Decide which behaviors can also be scored automatically.',
+  'Let the model practice against rewards. Check for shortcuts before using the policy in an application.',
+  'Set the context, tools and compute budget. Record where real tasks expose limits in the trained model.',
+  'Test throughout training. Turn failures into fresh examples for the next run and reserve unseen cases to verify progress.'
+]
+const icons=[
+ 'M-12 -7Q0 -15 12 -7Q0 1 -12 -7V7Q0 15 12 7V-7M-12 0Q0 8 12 0',
+ 'M-14 -7H-5V7H-14ZM0 -7H4V7H0ZM9 -7H14V7H9Z',
+ 'M-12 -6L0 -13L12 -6L0 1ZM-12 0L0 7L12 0M-12 6L0 13L12 6',
+ 'M-13 9V-10M-13 9H13M-10 -8L-5 0L0 -2L5 5L12 6',
+ 'M-12 -8H12M-12 0H12M-12 8H12M-6 -12V-4M7 -4V4M-2 4V12',
+ 'M-12 -10H12V6H0L-7 12V6H-12ZM-6 -2L-2 2L5 -5',
+ 'M-12 -9L-8 -5L-2 -12M2 -8H12M-12 3L-5 10M-12 10L-5 3M2 7H12',
+ 'M10 -3A11 11 0 1 0 10 5M10 -11V-3H2M-5 0L-1 4L5 -3',
+ 'M-8 -12L12 0L-8 12Z',
+ 'M-12 0A10 10 0 1 0 8 0A10 10 0 1 0 -12 0M6 7L13 14M-7 0L-3 4L3 -3'
+]
+const process=draw(svg,'g',{class:'process'})
+const hub=draw(process,'g',{'pointer-events':'none'})
+for(const r of [80,87,111])draw(hub,'circle',{cx:320,cy:287,r,fill:'none',stroke:'#c2a16b','stroke-dasharray':r===87?'1 4':'none',opacity:.68})
+function hubLabel(y,size,face){
+  return draw(hub,'text',{x:320,y,'text-anchor':'middle',fill:'#43321e','font-size':size,'font-family':'var(--'+face+')'})
+}
+const hubPhase=hubLabel(256,13,'sans'), hubName=hubLabel(296,23,'serif'),hubCount=hubLabel(324,14,'sans')
 const dots=keys.map((k,i)=>{
-  const group=draw(svg,'g',{class:'sector',color:color(k)})
+  const group=draw(process,'g',{class:'sector',color:color(k)})
   const total=matching([k]).length
   activate(group,stages[k][0]+', '+total+' questions',()=>select(selection.length===1&&selection[0]===k?[]:[k]))
-  const d='M'+polar(i-.456,186)+' A186 186 0 0 1 '+polar(i+.456,186)
-  draw(group,'path',{d,stroke:'currentColor','stroke-width':12,fill:'none'})
-  draw(group,'path',{d,stroke:'transparent','stroke-width':28,fill:'none'})
-  const [x,y]=point(angle(i),i===2||i===5?235:246)
-  const anchor=i===0?'middle':i<4?'start':'end'
-  const label=draw(group,'text',{x,y:y-3,'text-anchor':anchor,fill:'currentColor'})
-  const names=['Data','Tokens','Pre-training','Fine-tuning','Preferences','Inference','Evaluation']
-  label.textContent=names[i]
-  draw(group,'text',{x,y:y+17,'text-anchor':anchor,class:'total'}).textContent=(i===4?'& RL · ':'')+total
+  draw(group,'path',{d:'M'+polar(i-.45,184)+' A184 184 0 0 1 '+polar(i+.45,184),stroke:'currentColor','stroke-width':9,fill:'none',class:'rim'})
+  const d='M'+polar(i-.49,118)+' A118 118 0 0 1 '+polar(i+.37,118)+' L'+polar(i+.483,151)+' L'+polar(i+.37,184)+' A184 184 0 0 0 '+polar(i-.49,184)+' L'+polar(i-.377,151)+'Z'
+  draw(group,'path',{d,fill:'currentColor',class:'blade'})
+  const [ix,iy]=point(angle(i),151)
+  draw(group,'path',{d:icons[i],transform:'translate('+ix+','+iy+')',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round',class:'icon'})
+  const [x,y]=point(angle(i),[2,3,7,8].includes(i)?277:252)
+  const label=draw(group,'text',{x:i===2?x-2:x,y:y-3,'text-anchor':'middle',fill:'currentColor'})
+  label.textContent=i===2?'Architecture':names[i]
+  draw(group,'text',{x,y:y+17,'text-anchor':'middle',class:'total'}).textContent='Stage '+String(i+1).padStart(2,'0')
   group.onmouseenter=group.onfocus=()=>highlight([k])
   group.onmouseleave=group.onblur=()=>highlight(selection)
   return group
 })
+const modeButtons=[document.querySelector('#loop'),document.querySelector('#network')]
+function setMode(network){
+  atlas.classList.toggle('network',network)
+  modeButtons.forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===network))
+  atlas.querySelector('.legend').textContent=network?'Select a ribbon to see questions shared by two stages. The dots mark individual questions at their primary stage.':'Follow the arrows clockwise. Select a stage or a dot to explore it. This is one common sequence. Stages can overlap or repeat.'
+}
+modeButtons[0].onclick=()=>setMode(false)
+modeButtons[1].onclick=()=>setMode(true)
+setMode(false)
 const stars=questions.map(q=>{
   const k=paths.get(q)[0]
   const set=questions.filter(t=>paths.get(t)[0]===k)
   const i=keys.indexOf(k)+.84*((set.indexOf(q)+.5)/set.length-.5)
   const [cx,cy]=point(angle(i),204)
   const group=draw(svg,'g',{class:'star',color:color(k)})
-  draw(group,'circle',{cx,cy,r:10,fill:'transparent'})
-  draw(group,'circle',{cx,cy,r:5,stroke:'currentColor',fill:'var(--paper)','stroke-width':2})
-  activate(group,titleOf(q),()=>{if(!matching(selection).includes(q))select([]);show(q)})
+  draw(group,'circle',{cx,cy,r:5,fill:'transparent'})
+  draw(group,'circle',{cx,cy,r:3.3,stroke:'currentColor',fill:'var(--paper)','stroke-width':2})
+  activate(group,titleOf(q),()=>{if(selection.length && !matching(selection).includes(q))select([]);show(q);if(mobile.matches)panel.scrollIntoView({block:'nearest'})})
   return group
 })
+let current=keys[0]
 function highlight(route){
+  const k=route[0]||current
+  const i=keys.indexOf(k)
+  hubPhase.textContent=['PREPARATION','PREPARATION','DESIGN','PRE-TRAIN','REFINE','POST-TRAIN','POST-TRAIN','POST-TRAIN','SERVE','FEEDBACK'][i]
+  hubName.textContent=names[i]
+  hubCount.textContent=matching([k]).length+' questions'
+  dots.forEach((dot,n)=>dot.classList.toggle('active',n===i))
   for(const {path,pair} of arcs){
     const lit=route.every(k=>pair.includes(k))
     path.style.opacity=!route.length ? (path.classList.contains('trace') ? .72 : .24) : lit ? .68 : .05
@@ -161,14 +212,20 @@ function highlight(route){
 const panel=document.querySelector('.panel')
 const prev=panel.querySelector('.prev'), next=panel.querySelector('.next')
 function show(q){
-  const group=matching(selection)
+  const group=matching(selection).sort((a,b)=>Number(paths.get(b)[0]===selection[0])-Number(paths.get(a)[0]===selection[0]))
   const pos=group.indexOf(q)
   const route=paths.get(q)
+  current=selection[0]||route[0]
+  const index=keys.indexOf(current)
+  document.querySelector('#step').textContent=String(index+1).padStart(2,'0')+' · '+stages[current][0]
+  document.querySelector('.handoff').textContent=handoffs[index]
+  stars.forEach((el,i)=>el.style.opacity=group.includes(questions[i])?1:.2)
   stars.forEach((el,i)=>el.classList.toggle('current',questions[i]===q))
   panel.querySelector('small').textContent='Question '+String(pos+1).padStart(2,'0')+' / '+group.length
   panel.querySelector('h3').textContent=titleOf(q)
   panel.querySelector('.desc').textContent=q.querySelector('.stakes')?.textContent||q.querySelector('.brief h2 + p').textContent
   panel.querySelector('a').href='#'+q.id
+  panel.querySelector('a').onclick=()=>{if(q.hidden)switchList('all');q.open=true}
   const trail=panel.querySelector('.route')
   trail.replaceChildren()
   for (const k of route){
@@ -188,7 +245,8 @@ function select(route, update=true){
   selection = route
   if(update) history.pushState(null,'',location.pathname+(route.length?'?stage='+route.join(','):''))
   highlight(route)
-  show(matching(route)[0])
+  const pool=matching(route)
+  show(pool.find(q=>paths.get(q)[0]===route[0])||pool[0])
   dots.forEach((b,i) => b.setAttribute('aria-pressed',route.includes(keys[i])))
   reset.textContent = route.length ? 'Clear selection' : questions.length+' questions'
   reset.disabled = !route.length
@@ -201,7 +259,7 @@ function select(route, update=true){
   const desc = document.createElement('span')
   desc.textContent = route.length ? stages[route[0]][1] : 'Try a connection between two stages.'
   if (route.length < 2) insight.append(desc)
-  const related = route.length===0 ? [['data','base'],['base','align'],['tokens','inference']] :
+  const related = route.length===0 ? [['data','base'],['base','rl'],['tokens','inference']] :
     route.length===1 ? keys.filter(k=>!route.includes(k)).map(k=>[...route,k]) : route.map(k=>[k])
   for(const pair of related){
     const total = matching(pair).length
@@ -222,11 +280,16 @@ function select(route, update=true){
   switchList('all')
   if(update && mobile.matches) panel.scrollIntoView({block:'nearest'})
 }
+for(const [id,delta] of [['back',-1],['forward',1]]){
+  document.getElementById(id).onclick=()=>select([keys[(keys.indexOf(current)+delta+keys.length)%keys.length]])
+}
+document.querySelector('#step').onclick=()=>select([current])
 reset.onclick=()=>select([])
 atlas.hidden=false
 
 function restore(){
   const route = [...new Set((new URLSearchParams(location.search).get('stage')||'').split(',').filter(k=>keys.includes(k)))].slice(0,2)
+  if(route.length===2)setMode(true)
   select(matching(route).length ? route : [],false)
   reveal()
 }
@@ -236,6 +299,7 @@ window.addEventListener('hashchange',reveal)
 restore()
 for (const item of questions) {
   item.ontoggle = () => {
+    if(item.open && !item.hidden)show(item)
     if (!item.open && location.hash === '#' + item.id) history.replaceState(null,'',location.pathname+location.search)
   }
   const link = item.querySelector('.links a')
@@ -244,7 +308,7 @@ for (const item of questions) {
     link.onclick = async e => {
       e.preventDefault()
       try {
-        await navigator.clipboard.writeText(link.href)
+        await navigator.clipboard.writeText(location.origin+location.pathname+link.hash)
         link.textContent = 'Link copied'
         setTimeout(() => link.textContent = 'Copy question link', 2000)
       } catch {location.hash = item.id}

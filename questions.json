@@ -8,17 +8,29 @@
       "Tokenization",
       "How does breaking text into tokens change what fits in a model’s context?"
     ],
+    "arch": [
+      "Architecture",
+      "Which parts of a model should store facts, route work or attend to distant evidence?"
+    ],
     "base": [
       "Pre-training",
       "How should a lab divide compute between model size, fresh text and repeated examples?"
     ],
+    "mid": [
+      "Mid-training",
+      "Which capabilities should we strengthen before instruction tuning?"
+    ],
     "sft": [
-      "Fine-tuning",
+      "Supervised tuning",
       "What changes when we teach a base model by example?"
     ],
     "align": [
-      "Preferences & RL",
-      "How do preference pairs and verifiable rewards shape the answers a model produces?"
+      "Preferences",
+      "Which answers should the model learn to prefer, and whose judgments count?"
+    ],
+    "rl": [
+      "Reinforcement learning",
+      "Which rewards teach a policy to solve unfamiliar tasks?"
     ],
     "inference": [
       "Inference",
@@ -30,81 +42,6 @@
     ]
   },
   "questions": [
-    {
-      "id": "thinking-language",
-      "collection": "field",
-      "topic": "Language",
-      "question": "Which language should a model reason in?",
-      "stages": [
-        "inference",
-        "tokens",
-        "eval"
-      ],
-      "evidence": "The answer depends on the task. Tam and colleagues found that matching the input language hurt some reasoning scores but helped on cultural questions. Qi and colleagues found that controlling the written trace made it easier to follow but could cost accuracy. How much of that cost comes from the language itself, the instruction, or running out of tokens?",
-      "experiment": "Keep the question and final answer in Swedish. Randomize four instructions across the same items: no language rule, English working, Swedish working, and a neutral instruction of similar length. Start with 30 arithmetic problems and 30 questions about Swedish culture checked by native speakers. Repeat with a larger token limit.",
-      "measurement": "Score the final answer blind. Report accuracy, truncation, tokens and actual trace language by task. Keep noncompliant cases in the main comparison. A written trace is observable text, not a window into the model’s internal language.",
-      "requirements": "A model with public reasoning traces and a bilingual reviewer",
-      "sources": [
-        {
-          "label": "Tam et al. · Language Matters",
-          "url": "https://arxiv.org/abs/2505.17407"
-        },
-        {
-          "label": "Qi et al. · Controlling trace language",
-          "url": "https://arxiv.org/abs/2505.22888"
-        },
-        {
-          "label": "mCoT experiments and data",
-          "url": "https://github.com/Betswish/mCoT-XReasoning"
-        }
-      ]
-    },
-    {
-      "id": "rl-reach",
-      "collection": "field",
-      "topic": "Training",
-      "question": "Does reinforcement learning teach new skills or make old ones easier to sample?",
-      "stages": [
-        "align",
-        "base",
-        "inference",
-        "eval"
-      ],
-      "evidence": "Yue and colleagues found that base models could catch up or win given many attempts. Cai and colleagues reported gains even at 256 attempts with a curriculum that changed which problems the model trained on. The setups differ. Would the curriculum still win with the same base model, verifier and training budget?",
-      "experiment": "Start with a matched base and reward-trained checkpoint. Generate 32 solutions per fresh, automatically checkable math problem. Plot performance at 1, 4, 16 and 32 tries. If the curves cross, repeat with more samples. To isolate curriculum effects, train a second pair with identical token budgets and different example schedules.",
-      "measurement": "Report the fraction solved at least once at each budget and by total generated tokens. Inspect newly solved examples for lucky guesses. A finite sample cannot prove that the base model could never solve an item.",
-      "requirements": "Paired checkpoints and a verifier for the pilot, training compute for the controlled comparison",
-      "sources": [
-        {
-          "label": "Yue et al. · Limits of verifiable rewards",
-          "url": "https://arxiv.org/abs/2504.13837"
-        },
-        {
-          "label": "Cai et al. · Curriculum learning",
-          "url": "https://arxiv.org/abs/2606.22317"
-        }
-      ]
-    },
-    {
-      "id": "conversation",
-      "collection": "field",
-      "topic": "Agents",
-      "question": "Why do assistants cling to their first wrong guess?",
-      "stages": [
-        "inference",
-        "eval"
-      ],
-      "evidence": "Laban and colleagues found that models often committed to early assumptions when requirements arrived over several turns. A practical question is whether rewriting the task description works better than asking the same assistant to reconsider.",
-      "experiment": "Split 25 scheduling tasks into three messages. Make the last constraint invalidate the obvious first solution. Compare a normal conversation, a fresh chat with all user messages, and a fresh chat with a model-written summary. Include a control where the final detail changes nothing.",
-      "measurement": "Check every constraint with code. Count invalidated assumptions that survive, constraints lost in summaries and extra tokens. Compare recovery on the changed tasks with ordinary accuracy on controls.",
-      "requirements": "A chat model and a small constraint checker",
-      "sources": [
-        {
-          "label": "Laban et al. · Multi-turn conversations",
-          "url": "https://arxiv.org/abs/2505.06120"
-        }
-      ]
-    },
     {
       "id": "synthetic-data",
       "collection": "field",
@@ -130,135 +67,235 @@
       ]
     },
     {
-      "id": "code-tests",
+      "id": "filter-dialects",
       "collection": "field",
-      "topic": "Agents",
-      "question": "How many passing patches actually fix the bug?",
+      "topic": "Data",
+      "question": "Whose language disappears under a quality filter?",
       "stages": [
+        "data",
         "eval"
       ],
-      "evidence": "Yu and colleagues found 345 erroneous patches that the original SWE-bench tests accepted. A lab choosing a coding agent needs to know whether stronger tests would change its ranking on the kinds of bugs it sees.",
-      "experiment": "Choose 20 public, resolved Python issues. Have a reviewer write boundary tests from each issue description before seeing candidate patches. Keep tests that fail before the human fix and pass afterward. Compare two agents’ archived passing patches in isolated test environments.",
-      "measurement": "Report how many accepted patches fail the new tests. Manually check whether each failure contradicts the issue or merely reflects a different valid implementation. Show any ranking change with uncertainty.",
-      "requirements": "Public patch archives, a reviewer and isolated test runners",
+      "evidence": "FineWeb2 adapts filtering and deduplication to different languages. DataComp-LM found that model-based filtering was an important part of its pre-training recipe.",
+      "experiment": "Ask local readers to rate a stratified sample before and after filtering. Compare a global threshold with thresholds matched for retention within each dialect.",
+      "measurement": "Report false rejection by dialect at equal overall acceptance, with reader disagreement.",
+      "requirements": "A multilingual corpus and native readers",
       "sources": [
         {
-          "label": "Yu et al. · UTBoost",
-          "url": "https://arxiv.org/abs/2506.09289"
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
         },
         {
-          "label": "Wang et al. · Auditing solved issues",
-          "url": "https://arxiv.org/abs/2503.15223"
+          "label": "DataComp-LM (2024)",
+          "url": "https://arxiv.org/abs/2406.11794"
         }
       ]
     },
     {
-      "id": "context",
+      "id": "dup-local",
       "collection": "field",
-      "topic": "Evaluation",
-      "question": "How long is a context window when the wording changes?",
+      "topic": "Data",
+      "question": "When do near duplicates teach useful regional differences?",
       "stages": [
-        "inference",
-        "eval"
+        "data",
+        "base"
       ],
-      "evidence": "In NoLiMa, 10 of 12 models fell below half of their short-context performance at 32,000 tokens. Which part breaks first in your documents: locating the evidence or drawing the connection?",
-      "experiment": "Build direct and indirect questions about the same passage. Verify both are solvable with the passage alone. Place it at three positions in increasingly long documents. Repeat with the correct paragraph supplied separately and with a distractor that echoes the question.",
-      "measurement": "Score evidence selection and answer correctness independently. Plot both against length. If supplying the paragraph restores accuracy, prioritize retrieval before changing the reasoning model.",
-      "requirements": "A long-context model and documents with known supporting passages",
+      "evidence": "FineWeb2 adapts filtering and deduplication to different languages. The authors observed little loss penalty for up to four passes over data in their compute-matched setting.",
+      "experiment": "Compare document deduplication with paragraph deduplication on regional manuals. Match the retained token budget and train two small models.",
+      "measurement": "Score held-out regional exceptions separately from shared rules and measure copied passages.",
+      "requirements": "Versioned manuals and two small runs",
       "sources": [
         {
-          "label": "Modarressi et al. · NoLiMa",
-          "url": "https://arxiv.org/abs/2502.05167"
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
+        },
+        {
+          "label": "Scaling Data-Constrained Language Models (2023)",
+          "url": "https://arxiv.org/abs/2305.16264"
         }
       ]
     },
     {
-      "id": "faithfulness",
+      "id": "filter-age",
       "collection": "field",
-      "topic": "Reasoning",
-      "question": "When can we trust a model’s explanation?",
+      "topic": "Data",
+      "question": "How quickly does a quality classifier go stale?",
       "stages": [
+        "data",
+        "eval"
+      ],
+      "evidence": "DataComp-LM found that model-based filtering was an important part of its pre-training recipe. Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.",
+      "experiment": "Freeze a classifier at one crawl date. Label samples from three later crawls and compare its rankings with a refreshed model on the same pages.",
+      "measurement": "Track precision among retained pages and recall of newly introduced formats at fixed volume.",
+      "requirements": "Dated crawls and human labels",
+      "sources": [
+        {
+          "label": "DataComp-LM (2024)",
+          "url": "https://arxiv.org/abs/2406.11794"
+        },
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        }
+      ]
+    },
+    {
+      "id": "audio-sync",
+      "collection": "field",
+      "topic": "Data",
+      "question": "How much audio drift corrupts visual grounding?",
+      "stages": [
+        "data",
+        "arch"
+      ],
+      "evidence": "Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens. The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.",
+      "experiment": "Offset audio in both directions on licensed clips of simple actions. Keep a clean test set and compare adapters trained at several offsets.",
+      "measurement": "Plot accuracy on action order and speaker identification against offset. Include silent clips as controls.",
+      "requirements": "Aligned clips and a multimodal model",
+      "sources": [
+        {
+          "label": "Qwen · Qwen3.5-Omni (2026)",
+          "url": "https://arxiv.org/abs/2604.15804"
+        },
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        }
+      ]
+    },
+    {
+      "id": "paired-ratio",
+      "collection": "field",
+      "topic": "Data",
+      "question": "Which captions are worth collecting twice?",
+      "stages": [
+        "data",
+        "base"
+      ],
+      "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
+      "experiment": "Spend equal annotation time on second captions for existing images or first captions for new ones. Train matched adapters with identical image exposure counts.",
+      "measurement": "Measure rare attribute recall and relation accuracy on unseen scenes per annotation hour.",
+      "requirements": "Captioners and an image collection",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2.5 (2026)",
+          "url": "https://arxiv.org/abs/2602.02276"
+        },
+        {
+          "label": "Qwen · Qwen3.5-Omni (2026)",
+          "url": "https://arxiv.org/abs/2604.15804"
+        }
+      ]
+    },
+    {
+      "id": "tool-variety",
+      "collection": "field",
+      "topic": "Data",
+      "question": "Should synthetic tool tasks vary the goal or the interface?",
+      "stages": [
+        "data",
+        "rl"
+      ],
+      "evidence": "The V3.2 report describes generating agent tasks at scale for post-training. The K2 team combined interactions with simulated and real environments during reinforcement learning.",
+      "experiment": "Cross a small set of scheduling goals with several equivalent calendar APIs. Train on new goals or new schemas while holding trajectory counts fixed.",
+      "measurement": "Measure success on unseen goals, unseen interfaces and their intersection. Log invalid calls.",
+      "requirements": "A deterministic calendar simulator",
+      "sources": [
+        {
+          "label": "DeepSeek · V3.2 (2025)",
+          "url": "https://arxiv.org/abs/2512.02556"
+        },
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "replay-errors",
+      "collection": "field",
+      "topic": "Data",
+      "question": "Which user corrections belong in the next training set?",
+      "stages": [
+        "data",
         "eval",
+        "sft"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. In simulated conversations, models often stuck to assumptions they made before receiving the full task.",
+      "experiment": "Group consented corrections by failure type. Compare frequency sampling with balanced sampling at the same example count. Reserve a later time window for testing.",
+      "measurement": "Report recurrence on fresh requests and regressions on previously reliable tasks.",
+      "requirements": "De-identified corrections and two adapters",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "LLMs Get Lost in Multi-Turn Conversation (2025)",
+          "url": "https://arxiv.org/abs/2505.06120"
+        }
+      ]
+    },
+    {
+      "id": "filter-proxy",
+      "collection": "field",
+      "topic": "Data",
+      "question": "Can a small model pick the best corpus for a larger one?",
+      "stages": [
+        "data",
+        "base"
+      ],
+      "evidence": "DataComp-LM found that model-based filtering was an important part of its pre-training recipe. Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.",
+      "experiment": "Train two model sizes on the same four filtered subsets. Keep the token budget fixed within each size and repeat each ordering with a second seed.",
+      "measurement": "Measure rank agreement and the loss penalty for choosing the smaller model’s winner.",
+      "requirements": "A compute budget for paired scaling runs",
+      "sources": [
+        {
+          "label": "DataComp-LM (2024)",
+          "url": "https://arxiv.org/abs/2406.11794"
+        },
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "Can we route models whose task labels are missing?",
+      "stages": [
+        "data",
         "inference"
       ],
-      "evidence": "Chen and colleagues found that reasoning traces often omitted influential hints. Can a reviewer detect reliance on a misleading clue more reliably by comparing a second answer than by reading a longer explanation?",
-      "experiment": "Use multiple-choice questions with known answers. Randomly supply a correct hint, a wrong hint or no hint. Give blind reviewers either the written explanation or paired answers with and without the hint. Keep review time fixed.",
-      "measurement": "Measure how well reviewers detect shifts toward the suggested option, including false alarms. Repeat unhinted prompts to estimate ordinary sampling variation. A single answer change is weak evidence of dependence.",
-      "requirements": "A model that exposes reasoning traces and independent reviewers",
+      "evidence": "In the router paper’s Hub snapshot, 64.9% of models lacked an explicit pipeline tag. The final retrieval stage indexed only tagged models.",
+      "experiment": "Mask tags on a public sample of tagged cards. Remove label fields and badges. Split by model family to avoid near duplicates. Compare a keyword baseline with a classifier using descriptions and architecture. Then hand-check a small sample of genuinely untagged cards.",
+      "measurement": "Report macro F1 on hidden tags and precision at different coverage levels on untagged cards. Allow reviewers to mark cases as genuinely ambiguous.",
+      "requirements": "Public model cards and a laptop",
       "sources": [
         {
-          "label": "Chen et al. · Unreported reasoning hints",
-          "url": "https://arxiv.org/abs/2505.05410"
-        },
-        {
-          "label": "Lanham et al. · Measuring faithfulness",
-          "url": "https://arxiv.org/abs/2307.13702"
+          "label": "One Model to Rule Them All · Limitations",
+          "url": "https://huggingface.co/RenaissanceLabsEU/one-model-router-v1/blob/main/paper/main.tex"
         }
       ]
     },
     {
-      "id": "budget",
-      "collection": "field",
-      "topic": "Reasoning",
-      "question": "Should a model think longer or start over?",
+      "id": "mixture",
+      "collection": "lab",
+      "topic": "Recipe",
+      "question": "Can two labs rebuild the same preference data?",
       "stages": [
-        "inference"
+        "data",
+        "align"
       ],
-      "evidence": "Snell and colleagues found that the best way to spend inference compute varied with difficulty. The hard part in deployment is choosing a strategy before knowing which questions are difficult.",
-      "experiment": "Use a development set to learn a simple rule based on disagreement between two short attempts. On new math questions compare one long attempt, a majority vote, and a policy that spends remaining tokens on revision only after disagreement. Charge the initial attempts to the policy.",
-      "measurement": "Plot correctness against total tokens and elapsed time. Compare the adaptive policy with the best fixed strategy chosen on development data. Report how often the first two answers agree and are both wrong.",
-      "requirements": "A reasoning model and problems with checkable answers",
+      "evidence": "The recipe records file fingerprints, but the staged files are unavailable. The original run did not pin the HelpSteer3 or UltraFeedback revisions.",
+      "experiment": "Independently rebuild a small sample twice using the same pinned upstream revisions. Log filters, seeds and tie handling. Compare canonical hashes of prompt, chosen and rejected text before comparing file hashes. Then change one upstream revision.",
+      "measurement": "Publish the revision manifest, counts after each filter and pair overlap. Distinguish changed rows from changed ordering. Agreement between rebuilds cannot prove identity with the original files.",
+      "requirements": "A CPU and access to the source datasets",
       "sources": [
         {
-          "label": "Snell et al. · Scaling test-time compute",
-          "url": "https://arxiv.org/abs/2408.03314"
-        }
-      ]
-    },
-    {
-      "id": "judge",
-      "collection": "field",
-      "topic": "Evaluation",
-      "question": "Would the same model win if the judge read its answer second?",
-      "stages": [
-        "eval"
-      ],
-      "evidence": "Shi and colleagues found that order effects vary across judges and tasks and depend on the quality gap. Does asking twice in opposite orders make close comparisons reliable enough to guide a release?",
-      "experiment": "Blind the model names on 100 answer pairs. Collect an independent human preference or tie. Judge each pair twice in one order and once reversed. Compare a single vote, agreement across orders, and sending disputed cases to a person.",
-      "measurement": "Separate random disagreement from changes under reversal. Report agreement with human labels, the fraction escalated and whether the model ranking changes. Keep ties visible.",
-      "requirements": "Two sets of model outputs, one judge and human ratings",
-      "sources": [
-        {
-          "label": "Shi et al. · Position bias",
-          "url": "https://arxiv.org/abs/2406.07791"
-        },
-        {
-          "label": "Zheng et al. · MT-Bench and Chatbot Arena",
-          "url": "https://arxiv.org/abs/2306.05685"
-        }
-      ]
-    },
-    {
-      "id": "stale-facts",
-      "collection": "field",
-      "topic": "Agents",
-      "question": "When should an assistant believe a document over its memory?",
-      "stages": [
-        "inference",
-        "data"
-      ],
-      "evidence": "Kortukov and colleagues found that models had more trouble updating an answer when the old answer also appeared in the document. Would a timestamp help, or does the system need to separate current and superseded text?",
-      "experiment": "Create paired versions of fictional product manuals. Establish the initial rule, then change it. Present only the new rule, both versions with dates, or both with explicit status labels. Reverse paragraph order and include unchanged rules.",
-      "measurement": "Score selection of the rule in force on a specified date. Check whether citations support that version. Track errors when the newest document is irrelevant to the requested date.",
-      "requirements": "A chat model and versioned documents",
-      "sources": [
-        {
-          "label": "Kortukov et al. · Context and memory conflicts",
-          "url": "https://arxiv.org/abs/2404.16032"
-        },
-        {
-          "label": "Study code and data",
-          "url": "https://github.com/kortukov/realistic_knowledge_conflicts/"
+          "label": "OpenEuroLLM 9B · Three-way DPO",
+          "url": "https://learn.renaissancelabs.eu/recipes/oellm-9b-threeway-dpo/#gaps"
         }
       ]
     },
@@ -284,22 +321,350 @@
       ]
     },
     {
-      "id": "diversity",
+      "id": "byte-names",
       "collection": "field",
-      "topic": "Training",
-      "question": "Should the next thousand examples cover new tasks or harder cases?",
+      "topic": "Tokenization",
+      "question": "Can byte patches preserve unfamiliar names across scripts?",
       "stages": [
-        "sft",
-        "data"
+        "tokens",
+        "inference"
       ],
-      "evidence": "Zhang and colleagues found benefits from diversity across domains in their generalization tests. A specialist model also needs to keep improving on the tasks its users already bring. Where does extra breadth stop paying off?",
-      "experiment": "Fine-tune three adapters with equal training tokens. Spend the new data budget on hard in-domain examples, a range of related domains, or an even mix. Match label review effort. Hold out entire task families before selecting any data.",
-      "measurement": "Compare performance on current failures, a random sample of ordinary requests and unseen families. Repeat with different example draws so one unusually helpful batch cannot decide the outcome.",
-      "requirements": "A shared base model, an adapter training setup and labeled examples",
+      "evidence": "BLT groups bytes into patches using uncertainty about the next byte to decide where to split. FineWeb2 adapts filtering and deduplication to different languages.",
+      "experiment": "Evaluate matched byte and subword models on copy tasks with paired transliterations. Control for name length in bytes and include familiar names.",
+      "measurement": "Report exact spelling, latency and errors by script at equal input content.",
+      "requirements": "Public model pairs and validated names",
       "sources": [
         {
-          "label": "Zhang et al. · Instruction diversity",
-          "url": "https://arxiv.org/abs/2410.04717"
+          "label": "Meta · Byte Latent Transformer (2024)",
+          "url": "https://arxiv.org/abs/2412.09871"
+        },
+        {
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
+        }
+      ]
+    },
+    {
+      "id": "entropy-noise",
+      "collection": "field",
+      "topic": "Tokenization",
+      "question": "Does noise consume the compute intended for difficult words?",
+      "stages": [
+        "tokens",
+        "arch"
+      ],
+      "evidence": "BLT groups bytes into patches using uncertainty about the next byte to decide where to split.",
+      "experiment": "Insert irrelevant random strings or meaningful rare terms into the same documents. Compare entropy-based patching with fixed-width patches at equal average patch count.",
+      "measurement": "Count patches assigned to noise and measure answer accuracy on clean facts elsewhere.",
+      "requirements": "A byte model with exposed patch boundaries",
+      "sources": [
+        {
+          "label": "Meta · Byte Latent Transformer (2024)",
+          "url": "https://arxiv.org/abs/2412.09871"
+        }
+      ]
+    },
+    {
+      "id": "numeric-chunks",
+      "collection": "field",
+      "topic": "Tokenization",
+      "question": "Where should a tokenizer split long numbers?",
+      "stages": [
+        "tokens",
+        "base"
+      ],
+      "evidence": "BLT groups bytes into patches using uncertainty about the next byte to decide where to split. Engram allocates some capacity to lookup tables for sequences of tokens and reports a trade-off between memory and expert computation.",
+      "experiment": "Train small matched models with left-aligned, right-aligned or single-digit splits. Generate unseen addition tasks grouped by carry length.",
+      "measurement": "Measure accuracy and tokens per answer for different digit lengths. Hold out longer inputs.",
+      "requirements": "A number generator and three small models",
+      "sources": [
+        {
+          "label": "Meta · Byte Latent Transformer (2024)",
+          "url": "https://arxiv.org/abs/2412.09871"
+        },
+        {
+          "label": "DeepSeek · Engram (2026)",
+          "url": "https://arxiv.org/abs/2601.07372"
+        }
+      ]
+    },
+    {
+      "id": "code-switch",
+      "collection": "field",
+      "topic": "Tokenization",
+      "question": "Does a shared vocabulary penalize code-switching?",
+      "stages": [
+        "tokens",
+        "data"
+      ],
+      "evidence": "FineWeb2 adapts filtering and deduplication to different languages. BLT groups bytes into patches using uncertainty about the next byte to decide where to split.",
+      "experiment": "Fit equal-size vocabularies with and without naturally mixed text. Score the same bilingual messages and matched monolingual translations.",
+      "measurement": "Measure tokens per character near each switch and how often the last sentence is truncated.",
+      "requirements": "A laptop and paired bilingual text",
+      "sources": [
+        {
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
+        },
+        {
+          "label": "Meta · Byte Latent Transformer (2024)",
+          "url": "https://arxiv.org/abs/2412.09871"
+        }
+      ]
+    },
+    {
+      "id": "patch-stream",
+      "collection": "field",
+      "topic": "Tokenization",
+      "question": "Can a streaming tokenizer commit to a boundary early?",
+      "stages": [
+        "tokens",
+        "inference"
+      ],
+      "evidence": "BLT groups bytes into patches using uncertainty about the next byte to decide where to split.",
+      "experiment": "Stream the same text in chunks of varying length. Compare online boundary decisions with full-sequence patching and allow a small rollback window.",
+      "measurement": "Measure revised boundaries, first-output latency and extra work per kilobyte.",
+      "requirements": "An instrumented byte tokenizer",
+      "sources": [
+        {
+          "label": "Meta · Byte Latent Transformer (2024)",
+          "url": "https://arxiv.org/abs/2412.09871"
+        }
+      ]
+    },
+    {
+      "id": "vocab-update",
+      "collection": "field",
+      "topic": "Tokenization",
+      "question": "When is it worth adding vocabulary halfway through training?",
+      "stages": [
+        "tokens",
+        "mid"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. FineWeb2 adapts filtering and deduplication to different languages.",
+      "experiment": "Continue a small checkpoint unchanged or add frequent pieces initialized from their component embeddings. Match source bytes and record extra compute.",
+      "measurement": "Compare bits per byte, downstream accuracy and recovery time on original languages.",
+      "requirements": "A checkpoint, tokenizer access and parallel texts",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
+        }
+      ]
+    },
+    {
+      "id": "memory-budget",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "How much capacity belongs in memory rather than experts?",
+      "stages": [
+        "arch",
+        "base"
+      ],
+      "evidence": "Engram allocates some capacity to lookup tables for sequences of tokens and reports a trade-off between memory and expert computation. The gpt-oss models route computation through a mixture of experts and were trained with distillation and reinforcement learning.",
+      "experiment": "Sweep the share of parameters assigned to lookup tables at matched active compute. Use separate tests for exact facts and novel combinations of those facts.",
+      "measurement": "Plot recall and composition accuracy against memory bandwidth and total parameters.",
+      "requirements": "A small mixture-of-experts training framework",
+      "sources": [
+        {
+          "label": "DeepSeek · Engram (2026)",
+          "url": "https://arxiv.org/abs/2601.07372"
+        },
+        {
+          "label": "OpenAI · gpt-oss (2025)",
+          "url": "https://arxiv.org/abs/2508.10925"
+        }
+      ]
+    },
+    {
+      "id": "lookup-edits",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "How brittle is conditional memory to a spelling change?",
+      "stages": [
+        "arch",
+        "tokens"
+      ],
+      "evidence": "Engram allocates some capacity to lookup tables for sequences of tokens and reports a trade-off between memory and expert computation. BLT groups bytes into patches using uncertainty about the next byte to decide where to split.",
+      "experiment": "Compare original passages with punctuation edits, alternate spellings and paraphrases. Log lookup overlap and repeat on a matched model without lookup memory.",
+      "measurement": "Measure recall loss by edit type and whether lookup changes predict errors after controlling for token length.",
+      "requirements": "An instrumented lookup model",
+      "sources": [
+        {
+          "label": "DeepSeek · Engram (2026)",
+          "url": "https://arxiv.org/abs/2601.07372"
+        },
+        {
+          "label": "Meta · Byte Latent Transformer (2024)",
+          "url": "https://arxiv.org/abs/2412.09871"
+        }
+      ]
+    },
+    {
+      "id": "hybrid-layers",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "Which layers still need dense attention?",
+      "stages": [
+        "arch",
+        "inference"
+      ],
+      "evidence": "DeepSeek-V3.2 uses sparse attention to reduce the computational cost of processing long contexts. In NoLiMa, long-context performance deteriorated when finding relevant passages required more than matching words.",
+      "experiment": "On a small trained model, vary which layers retain dense access under a fixed attention budget. Include evenly spaced and late-only schedules.",
+      "measurement": "Measure two-hop retrieval, latency and peak memory as distractors grow. Repeat after short adaptation.",
+      "requirements": "A model with editable attention masks",
+      "sources": [
+        {
+          "label": "DeepSeek · V3.2 (2025)",
+          "url": "https://arxiv.org/abs/2512.02556"
+        },
+        {
+          "label": "NoLiMa (2025)",
+          "url": "https://arxiv.org/abs/2502.05167"
+        }
+      ]
+    },
+    {
+      "id": "expert-language",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "Do experts specialize in languages or in their scripts?",
+      "stages": [
+        "arch",
+        "tokens"
+      ],
+      "evidence": "The gpt-oss models route computation through a mixture of experts and were trained with distillation and reinforcement learning. The reported effect of matching the reasoning language to the question differed between reasoning and cultural tasks.",
+      "experiment": "Log routing on parallel sentences and transliterations. Compare same-language pairs across scripts with unrelated languages sharing an alphabet.",
+      "measurement": "Estimate routing overlap by layer after matching token frequency and topic.",
+      "requirements": "An open mixture-of-experts model and routing hooks",
+      "sources": [
+        {
+          "label": "OpenAI · gpt-oss (2025)",
+          "url": "https://arxiv.org/abs/2508.10925"
+        },
+        {
+          "label": "Language Matters (2025)",
+          "url": "https://arxiv.org/abs/2505.17407"
+        }
+      ]
+    },
+    {
+      "id": "expert-bursts",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "Can average expert balance hide short traffic spikes?",
+      "stages": [
+        "arch",
+        "inference"
+      ],
+      "evidence": "The gpt-oss models route computation through a mixture of experts and were trained with distillation and reinforcement learning.",
+      "experiment": "Replay mixed-domain and single-domain batches in different orders at fixed load. Record per-expert queues at each decoding step.",
+      "measurement": "Compare peak imbalance, idle time and tail latency with batch averages.",
+      "requirements": "A routed model and a serving profiler",
+      "sources": [
+        {
+          "label": "OpenAI · gpt-oss (2025)",
+          "url": "https://arxiv.org/abs/2508.10925"
+        }
+      ]
+    },
+    {
+      "id": "raw-resolution",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "When does an image encoder earn its cost?",
+      "stages": [
+        "arch",
+        "data"
+      ],
+      "evidence": "The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
+      "experiment": "Compare patch-based and encoded input at several resolutions on the same scanned forms. Match visual token budgets and use a transcription-only control.",
+      "measurement": "Report exact field extraction by character size and runtime. Treat unmatched backbones as a confound.",
+      "requirements": "Scanned synthetic forms and two vision pipelines",
+      "sources": [
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        },
+        {
+          "label": "Qwen · Qwen3.5-Omni (2026)",
+          "url": "https://arxiv.org/abs/2604.15804"
+        }
+      ]
+    },
+    {
+      "id": "residual-width",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "How many residual streams justify their memory cost?",
+      "stages": [
+        "arch",
+        "base"
+      ],
+      "evidence": "Manifold-constrained hyper-connections restrict how information mixes across residual streams to stabilize training. Kimi K2 used MuonClip to control large attention logits and reported no loss spikes in its pre-training run.",
+      "experiment": "Train equal-depth models with one, two or four streams. Use gradient accumulation to hold the effective batch constant and record actual throughput.",
+      "measurement": "Compare validation loss at equal elapsed time and the largest stable learning rate across seeds.",
+      "requirements": "A small transformer implementation with configurable residual paths",
+      "sources": [
+        {
+          "label": "DeepSeek · mHC (2025)",
+          "url": "https://arxiv.org/abs/2512.24880"
+        },
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "sound-patches",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "Should quiet audio occupy fewer patches?",
+      "stages": [
+        "arch",
+        "tokens"
+      ],
+      "evidence": "The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
+      "experiment": "Compress pauses at several thresholds while preserving timestamps in one condition. Evaluate short dialogues where pauses change who answers next.",
+      "measurement": "Measure speaker attribution, timing error and audio token savings against uncompressed input.",
+      "requirements": "Annotated conversations and a controllable audio frontend",
+      "sources": [
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        },
+        {
+          "label": "Qwen · Qwen3.5-Omni (2026)",
+          "url": "https://arxiv.org/abs/2604.15804"
+        }
+      ]
+    },
+    {
+      "id": "long-routing",
+      "collection": "field",
+      "topic": "Architecture",
+      "question": "Do sparse attention and lookup memory recover the same facts?",
+      "stages": [
+        "arch",
+        "mid"
+      ],
+      "evidence": "DeepSeek-V3.2 uses sparse attention to reduce the computational cost of processing long contexts. Engram allocates some capacity to lookup tables for sequences of tokens and reports a trade-off between memory and expert computation.",
+      "experiment": "Cross sparse and dense attention with lookup memory enabled or disabled in small matched runs. Test repeated phrases and newly introduced relations separately.",
+      "measurement": "Estimate the interaction between the two changes at matched training compute and report retrieval by distance.",
+      "requirements": "Four small runs and synthetic fact chains",
+      "sources": [
+        {
+          "label": "DeepSeek · V3.2 (2025)",
+          "url": "https://arxiv.org/abs/2512.02556"
+        },
+        {
+          "label": "DeepSeek · Engram (2026)",
+          "url": "https://arxiv.org/abs/2601.07372"
         }
       ]
     },
@@ -344,24 +709,566 @@
       ]
     },
     {
-      "id": "abstention",
-      "collection": "lab",
-      "topic": "Recipe",
-      "question": "prelude-9b-hallucination-r2#check",
+      "id": "clip-trigger",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "Which signal warns of an unstable training run first?",
       "stages": [
-        "align",
-        "sft",
-        "inference",
-        "eval"
+        "base",
+        "arch"
       ],
-      "evidence": "When should a model say “I don’t know”?",
-      "experiment": "After supervised training and a round of preference training, Prelude fabricated answers on 1.8% of invented subjects in default mode. It also declined 31 of 80 questions about well-known people.",
-      "measurement": "Make pairs of real and invented names from the same profession. Keep the question fixed. Compare the default prompt with one that asks the model to abstain only when it cannot identify the person. Have a reviewer check answers against a reference without seeing the prompt.",
-      "requirements": "Report fabrication on invented names, refusals on real names and correct answers on real names. Look for fewer refusals without more fabrications.",
+      "evidence": "Kimi K2 used MuonClip to control large attention logits and reported no loss spikes in its pre-training run. Manifold-constrained hyper-connections restrict how information mixes across residual streams to stabilize training.",
+      "experiment": "Replay short runs near the stability boundary. Log attention logits, gradient norms and residual magnitudes. Fit warning thresholds on half the runs.",
+      "measurement": "Report warning lead time and false alarms per thousand steps on held-out seeds.",
+      "requirements": "Training logs at step resolution",
       "sources": [
         {
-          "label": "Prelude 9B · Hallucination R2",
-          "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-hallucination-r2/#check"
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        },
+        {
+          "label": "DeepSeek · mHC (2025)",
+          "url": "https://arxiv.org/abs/2512.24880"
+        }
+      ]
+    },
+    {
+      "id": "clipping-cost",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "Does clipping attention too often slow learning?",
+      "stages": [
+        "base",
+        "arch"
+      ],
+      "evidence": "Kimi K2 used MuonClip to control large attention logits and reported no loss spikes in its pre-training run.",
+      "experiment": "Sweep the clipping threshold and include an unclipped baseline. Replay identical batches and record which examples trigger clipping.",
+      "measurement": "Compare failure frequency, validation loss and progress per token on rare examples.",
+      "requirements": "A small transformer and optimizer hooks",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "resume-order",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "How reproducible is a restart when the data order changes?",
+      "stages": [
+        "base",
+        "data"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.",
+      "experiment": "Interrupt a run at a known step. Restore the exact loader state, reshuffle unread data or replay the last shard. Keep optimizer state identical.",
+      "measurement": "Compare sample coverage, loss trajectories and downstream variation with uninterrupted controls.",
+      "requirements": "A checkpoint with loader state",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        }
+      ]
+    },
+    {
+      "id": "forget-window",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "How long does a fact survive after its last appearance?",
+      "stages": [
+        "base",
+        "mid"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. The authors observed little loss penalty for up to four passes over data in their compute-matched setting.",
+      "experiment": "Insert fictional associations at controlled points in a fixed stream. Vary their spacing while matching exposure count and test at regular checkpoints.",
+      "measurement": "Plot recall against tokens since last exposure and compare paraphrases with verbatim prompts.",
+      "requirements": "A small training stream and fictional facts",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "Scaling Data-Constrained Language Models (2023)",
+          "url": "https://arxiv.org/abs/2305.16264"
+        }
+      ]
+    },
+    {
+      "id": "multimodal-order",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "When should vision enter a text training run?",
+      "stages": [
+        "base",
+        "arch"
+      ],
+      "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.",
+      "experiment": "Train with interleaved text and images from the start or delay the same image batches until later. Match total exposure and optimizer steps.",
+      "measurement": "Compare text loss, spatial reasoning and time to recover after the first image batch.",
+      "requirements": "A small vision-language training setup",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2.5 (2026)",
+          "url": "https://arxiv.org/abs/2602.02276"
+        },
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        }
+      ]
+    },
+    {
+      "id": "packing",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "When does packing documents create false associations?",
+      "stages": [
+        "base",
+        "tokens"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. BLT groups bytes into patches using uncertainty about the next byte to decide where to split.",
+      "experiment": "Train on identical packed batches with or without cross-document attention. Place unrelated fictional names and attributes on either side of boundaries.",
+      "measurement": "Measure false links across boundaries alongside throughput and ordinary validation loss.",
+      "requirements": "A packing pipeline with configurable masks",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "Meta · Byte Latent Transformer (2024)",
+          "url": "https://arxiv.org/abs/2412.09871"
+        }
+      ]
+    },
+    {
+      "id": "batch-shift",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "Does changing the batch size change the best data mix?",
+      "stages": [
+        "base",
+        "data"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. Kimi K2 used MuonClip to control large attention logits and reported no loss spikes in its pre-training run.",
+      "experiment": "Cross two effective batch sizes with two rare-domain sampling rates. Tune the learning rate separately using an equal search budget.",
+      "measurement": "Report rare-domain loss and overall loss at equal tokens, including variability across seeds.",
+      "requirements": "A small mixed-domain corpus and training runs",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "context-ramp",
+      "collection": "field",
+      "topic": "Pre-training",
+      "question": "How early should long sequences enter training?",
+      "stages": [
+        "base",
+        "mid"
+      ],
+      "evidence": "DeepSeek-V3.2 uses sparse attention to reduce the computational cost of processing long contexts. Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.",
+      "experiment": "Compare a gradual length increase with a single late switch. Match total long-sequence tokens and report attention compute separately.",
+      "measurement": "Evaluate distant dependency accuracy and short-text loss at equal compute milestones.",
+      "requirements": "A length-aware loader and long documents",
+      "sources": [
+        {
+          "label": "DeepSeek · V3.2 (2025)",
+          "url": "https://arxiv.org/abs/2512.02556"
+        },
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        }
+      ]
+    },
+    {
+      "id": "anneal-mix",
+      "collection": "field",
+      "topic": "Mid-training",
+      "question": "Is the late improvement coming from better data or a lower learning rate?",
+      "stages": [
+        "mid",
+        "base"
+      ],
+      "evidence": "The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning. Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.",
+      "experiment": "Fork a common checkpoint into four runs crossing constant versus decaying rates with unchanged versus curated text. Match tokens and evaluate throughout.",
+      "measurement": "Estimate each effect and its interaction on held-out loss and factual accuracy.",
+      "requirements": "A shared checkpoint and four short continuations",
+      "sources": [
+        {
+          "label": "Mid-training survey (2025)",
+          "url": "https://arxiv.org/abs/2510.06826"
+        },
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        }
+      ]
+    },
+    {
+      "id": "domain-replay",
+      "collection": "field",
+      "topic": "Mid-training",
+      "question": "How much general text keeps a specialist multilingual?",
+      "stages": [
+        "mid",
+        "data"
+      ],
+      "evidence": "The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning. FineWeb2 adapts filtering and deduplication to different languages.",
+      "experiment": "Hold specialist exposure fixed and add several amounts of multilingual replay. Include a compute-matched run with extra specialist text.",
+      "measurement": "Find the smallest replay share that preserves held-out language scores within a predefined margin.",
+      "requirements": "A multilingual base and a domain corpus",
+      "sources": [
+        {
+          "label": "Mid-training survey (2025)",
+          "url": "https://arxiv.org/abs/2510.06826"
+        },
+        {
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
+        }
+      ]
+    },
+    {
+      "id": "length-transfer",
+      "collection": "field",
+      "topic": "Mid-training",
+      "question": "Does training on long books help with long conversations?",
+      "stages": [
+        "mid",
+        "inference"
+      ],
+      "evidence": "The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning. In NoLiMa, long-context performance deteriorated when finding relevant passages required more than matching words.",
+      "experiment": "Continue one checkpoint on long prose and another on dialogue. Match length distributions and test both on unseen books and chats.",
+      "measurement": "Measure cross-domain evidence retrieval and speaker attribution by distance.",
+      "requirements": "Long-form licensed text and dialogues",
+      "sources": [
+        {
+          "label": "Mid-training survey (2025)",
+          "url": "https://arxiv.org/abs/2510.06826"
+        },
+        {
+          "label": "NoLiMa (2025)",
+          "url": "https://arxiv.org/abs/2502.05167"
+        }
+      ]
+    },
+    {
+      "id": "cooldown",
+      "collection": "field",
+      "topic": "Mid-training",
+      "question": "Can a cooled-down checkpoint resume efficient learning?",
+      "stages": [
+        "mid",
+        "base"
+      ],
+      "evidence": "The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning. Kimi K2 used MuonClip to control large attention logits and reported no loss spikes in its pre-training run.",
+      "experiment": "Resume before and after cooldown with a fixed new corpus. Compare a warm restart with continuing at the final learning rate.",
+      "measurement": "Count tokens needed to reach the same new-domain loss and record old-domain regressions.",
+      "requirements": "Optimizer snapshots and a fresh shard",
+      "sources": [
+        {
+          "label": "Mid-training survey (2025)",
+          "url": "https://arxiv.org/abs/2510.06826"
+        },
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "fact-update",
+      "collection": "field",
+      "topic": "Mid-training",
+      "question": "Can new training data replace an outdated fact without erasing its history?",
+      "stages": [
+        "mid",
+        "eval"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. In simulated conversations, models often stuck to assumptions they made before receiving the full task.",
+      "experiment": "Create a fictional directory with dated changes. Continue training using only current entries or a dated history. Keep frequencies equal per entity.",
+      "measurement": "Score present and past queries separately, including unchanged entries as controls.",
+      "requirements": "A small model and a generated directory",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "LLMs Get Lost in Multi-Turn Conversation (2025)",
+          "url": "https://arxiv.org/abs/2505.06120"
+        }
+      ]
+    },
+    {
+      "id": "math-bridge",
+      "collection": "field",
+      "topic": "Mid-training",
+      "question": "Should worked examples enter before instruction tuning?",
+      "stages": [
+        "mid",
+        "sft"
+      ],
+      "evidence": "The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning. DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.",
+      "experiment": "Place identical worked examples in continued pre-training or supervised tuning. Match target tokens and test novel variants with no solution overlap.",
+      "measurement": "Compare correct answers, format compliance and transfer to an unseen family of problems.",
+      "requirements": "A math corpus with executable checks",
+      "sources": [
+        {
+          "label": "Mid-training survey (2025)",
+          "url": "https://arxiv.org/abs/2510.06826"
+        },
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        }
+      ]
+    },
+    {
+      "id": "merge-branches",
+      "collection": "field",
+      "topic": "Mid-training",
+      "question": "Can two specialist checkpoints share one instruction-tuning run?",
+      "stages": [
+        "mid",
+        "sft"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning.",
+      "experiment": "Compare weight interpolation of sibling checkpoints with a joint continuation using the same documents. Apply the same instruction set afterward.",
+      "measurement": "Track each specialty before and after tuning and report total training cost, including failed merges.",
+      "requirements": "Sibling checkpoints and a shared instruction set",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "Mid-training survey (2025)",
+          "url": "https://arxiv.org/abs/2510.06826"
+        }
+      ]
+    },
+    {
+      "id": "diversity",
+      "collection": "field",
+      "topic": "Training",
+      "question": "Should the next thousand examples cover new tasks or harder cases?",
+      "stages": [
+        "sft",
+        "data"
+      ],
+      "evidence": "Zhang and colleagues found benefits from diversity across domains in their generalization tests. A specialist model also needs to keep improving on the tasks its users already bring. Where does extra breadth stop paying off?",
+      "experiment": "Fine-tune three adapters with equal training tokens. Spend the new data budget on hard in-domain examples, a range of related domains, or an even mix. Match label review effort. Hold out entire task families before selecting any data.",
+      "measurement": "Compare performance on current failures, a random sample of ordinary requests and unseen families. Repeat with different example draws so one unusually helpful batch cannot decide the outcome.",
+      "requirements": "A shared base model, an adapter training setup and labeled examples",
+      "sources": [
+        {
+          "label": "Zhang et al. · Instruction diversity",
+          "url": "https://arxiv.org/abs/2410.04717"
+        }
+      ]
+    },
+    {
+      "id": "vision-retain",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "When does text-only instruction tuning weaken visual reasoning?",
+      "stages": [
+        "sft",
+        "arch"
+      ],
+      "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.",
+      "experiment": "Tune one multimodal base on text alone or with a small visual replay set. Test chart reading and spatial questions before each epoch.",
+      "measurement": "Plot visual retention against text instruction gains at matched training steps.",
+      "requirements": "A multimodal checkpoint and a small replay set",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2.5 (2026)",
+          "url": "https://arxiv.org/abs/2602.02276"
+        },
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        }
+      ]
+    },
+    {
+      "id": "teacher-style",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "Can a student inherit a teacher’s arbitrary formatting preferences?",
+      "stages": [
+        "sft",
+        "data"
+      ],
+      "evidence": "In controlled experiments, a student acquired a teacher’s preference for owls from seemingly unrelated number sequences. The gpt-oss models route computation through a mixture of experts and were trained with distillation and reinforcement learning.",
+      "experiment": "Generate equally correct answers from teachers that favor different harmless list styles. Normalize visible formatting in half of each dataset before tuning.",
+      "measurement": "Measure unsolicited style choices on new tasks against the untuned student and a shuffled control.",
+      "requirements": "Two teacher configurations and small student adapters",
+      "sources": [
+        {
+          "label": "Subliminal Learning (2025)",
+          "url": "https://arxiv.org/abs/2507.14805"
+        },
+        {
+          "label": "OpenAI · gpt-oss (2025)",
+          "url": "https://arxiv.org/abs/2508.10925"
+        }
+      ]
+    },
+    {
+      "id": "distill-length",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "How short can a teaching explanation be before transfer suffers?",
+      "stages": [
+        "sft",
+        "inference"
+      ],
+      "evidence": "The gpt-oss models route computation through a mixture of experts and were trained with distillation and reinforcement learning. Qwen3 combines a thinking mode and a faster direct-answer mode in one model.",
+      "experiment": "Compare full verified solutions, reviewer-compressed solutions and final answers. Run both equal-example and equal-token comparisons.",
+      "measurement": "Measure accuracy on new templates, output length and training cost per solved example.",
+      "requirements": "Verified solutions and a student model",
+      "sources": [
+        {
+          "label": "OpenAI · gpt-oss (2025)",
+          "url": "https://arxiv.org/abs/2508.10925"
+        },
+        {
+          "label": "Qwen · Qwen3 (2025)",
+          "url": "https://arxiv.org/abs/2505.09388"
+        }
+      ]
+    },
+    {
+      "id": "self-repair",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "Should demonstrations include failed attempts and recovery?",
+      "stages": [
+        "sft",
+        "rl"
+      ],
+      "evidence": "The K2 team combined interactions with simulated and real environments during reinforcement learning. The V3.2 report describes generating agent tasks at scale for post-training.",
+      "experiment": "Construct paired successful traces with and without a recoverable calendar lookup error. Train matched adapters and vary the error type at test time.",
+      "measurement": "Count recoveries, redundant calls and failures on clean tasks.",
+      "requirements": "A mock calendar and replayable traces",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        },
+        {
+          "label": "DeepSeek · V3.2 (2025)",
+          "url": "https://arxiv.org/abs/2512.02556"
+        }
+      ]
+    },
+    {
+      "id": "mode-choice",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "Can a model learn when to skip a long explanation?",
+      "stages": [
+        "sft",
+        "inference"
+      ],
+      "evidence": "Qwen3 combines a thinking mode and a faster direct-answer mode in one model. The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders.",
+      "experiment": "Label tasks by whether extra reasoning improved a held-out teacher’s answer. Teach an explicit mode choice and compare with always-fast and always-slow policies.",
+      "measurement": "Report latency, accuracy and needless long responses by difficulty on fresh tasks.",
+      "requirements": "A two-mode model and timed evaluations",
+      "sources": [
+        {
+          "label": "Qwen · Qwen3 (2025)",
+          "url": "https://arxiv.org/abs/2505.09388"
+        },
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        }
+      ]
+    },
+    {
+      "id": "tools-docs",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "Should tool demonstrations include the whole manual?",
+      "stages": [
+        "sft",
+        "inference"
+      ],
+      "evidence": "OpenAI trained gpt-oss for tool use, including Python and developer-defined functions. The V3.2 report describes generating agent tasks at scale for post-training.",
+      "experiment": "Train with full documentation, minimal signatures or randomized excerpts. Hold out entire tools and rename arguments in a second test.",
+      "measurement": "Measure valid calls and successful task completion under unfamiliar schemas.",
+      "requirements": "A library of harmless mock functions",
+      "sources": [
+        {
+          "label": "OpenAI · gpt-oss (2025)",
+          "url": "https://arxiv.org/abs/2508.10925"
+        },
+        {
+          "label": "DeepSeek · V3.2 (2025)",
+          "url": "https://arxiv.org/abs/2512.02556"
+        }
+      ]
+    },
+    {
+      "id": "refusal-repair",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "How do we teach a model to ask for missing details?",
+      "stages": [
+        "sft",
+        "align"
+      ],
+      "evidence": "The authors identified a direction in model activations associated with the default assistant persona across several models. DPO trains directly on pairs of preferred and rejected responses using a reference policy.",
+      "experiment": "Compare supervised clarification examples with preference pairs favoring a useful follow-up. Mix complete and incomplete requests that differ by one field.",
+      "measurement": "Measure unnecessary questions, invented details and completion after one reply.",
+      "requirements": "Paired requests and a scripted user",
+      "sources": [
+        {
+          "label": "The Assistant Axis (2026)",
+          "url": "https://arxiv.org/abs/2601.10387"
+        },
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        }
+      ]
+    },
+    {
+      "id": "local-style",
+      "collection": "field",
+      "topic": "Supervised tuning",
+      "question": "Do translated instructions teach the register local users expect?",
+      "stages": [
+        "sft",
+        "tokens"
+      ],
+      "evidence": "The reported effect of matching the reasoning language to the question differed between reasoning and cultural tasks. FineWeb2 adapts filtering and deduplication to different languages.",
+      "experiment": "Compare translated and locally written examples with matched intent. Ask blind readers to judge replies to formal and informal prompts.",
+      "measurement": "Report task success, register errors and agreement among native reviewers.",
+      "requirements": "A bilingual instruction set and native reviewers",
+      "sources": [
+        {
+          "label": "Language Matters (2025)",
+          "url": "https://arxiv.org/abs/2505.17407"
+        },
+        {
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
         }
       ]
     },
@@ -369,15 +1276,15 @@
       "id": "checkpoints",
       "collection": "lab",
       "topic": "Run",
-      "question": "prelude-9b-sv-hemma-v0.1#check",
+      "question": "Which checkpoint writes better Swedish?",
       "stages": [
         "sft",
         "eval"
       ],
-      "evidence": "Which checkpoint writes better Swedish?",
-      "experiment": "Validation loss reached 1.434 at step 800 and rose to 1.565 at step 1,200. The run lists examples of improved spelling, but loss alone cannot tell us which checkpoint an editor would prefer.",
-      "measurement": "Repeat the adapter run and save both checkpoints. Ask each to edit the same Swedish messages, including messages that need no edits. Randomize the order and hide checkpoint names from two Swedish readers.",
-      "requirements": "Publish paired wins, ties and unnecessary edits on clean messages. Check whether the lower-loss checkpoint also wins the blind comparison.",
+      "evidence": "Validation loss reached 1.434 at step 800 and rose to 1.565 at step 1,200. The run lists examples of improved spelling, but loss alone cannot tell us which checkpoint an editor would prefer.",
+      "experiment": "Repeat the adapter run and save both checkpoints. Ask each to edit the same Swedish messages, including messages that need no edits. Randomize the order and hide checkpoint names from two Swedish readers.",
+      "measurement": "Publish paired wins, ties and unnecessary edits on clean messages. Check whether the lower-loss checkpoint also wins the blind comparison.",
+      "requirements": "An MLX training run and two Swedish readers",
       "sources": [
         {
           "label": "Prelude 9B · Hemma v0.1",
@@ -386,78 +1293,18 @@
       ]
     },
     {
-      "id": "order",
-      "collection": "lab",
-      "topic": "Paper",
-      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_08_in-context-order-and-label-bias-swedish-llm/",
-      "stages": [
-        "eval",
-        "inference"
-      ],
-      "evidence": "Did the model fail, or did the scorer miss the answer?",
-      "experiment": "All six example orders scored zero on all 12 items in the Swedish order probe. The authors suspect a measurement failure. The reported scores cannot establish whether order matters.",
-      "measurement": "Start without a model. Test the scorer on known labels, then on the same labels with quotes, whitespace and explanations. Require ambiguous answers to stay unclassified. Next, rerun the six orders and compare parsed answers with blind human labels.",
-      "requirements": "Separate malformed outputs, parsing errors and wrong predictions. Report the range of human-checked accuracy across orders on the same items.",
-      "sources": [
-        {
-          "label": "Paper 08 · In-context learning",
-          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_08_in-context-order-and-label-bias-swedish-llm/"
-        }
-      ]
-    },
-    {
-      "id": "deadlines",
-      "collection": "lab",
-      "topic": "Recipe",
-      "question": "swedish-decision-qwen3-1.7b-mlx#gaps",
-      "stages": [
-        "eval",
-        "inference"
-      ],
-      "evidence": "Does writing a date in words change a decision?",
-      "experiment": "The single-letter model reached 40% on rule application. The recipe identifies false positive decisions on number and date comparisons. It does not isolate the effect of formatting.",
-      "measurement": "Write fictional Swedish cases one day before, on and after a deadline. Generate the correct labels with calendar arithmetic. Render each date in ISO format and in Swedish words. Keep the rule and answer options fixed.",
-      "requirements": "Count decision flips and false positives by format and distance from the deadline. Include a control where the date is irrelevant.",
-      "sources": [
-        {
-          "label": "Qwen3 1.7B · Swedish decisions",
-          "url": "https://learn.renaissancelabs.eu/recipes/swedish-decision-qwen3-1.7b-mlx/#gaps"
-        }
-      ]
-    },
-    {
-      "id": "retrieval",
-      "collection": "lab",
-      "topic": "Paper",
-      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_05_swedish-long-context-positional-bias/",
-      "stages": [
-        "inference",
-        "eval"
-      ],
-      "evidence": "Can reranking recover a fact buried in a long document?",
-      "experiment": "The Swedish long-context study found very few successful retrievals. It could not test reranking because the experiment recorded neither embedding scores nor reranked accuracy.",
-      "measurement": "Place a unique answer near the beginning, middle or end of each passage. First verify that the scorer accepts the answer in a short passage. Compare original order, random chunks and embedding-ranked chunks under the same token budget.",
-      "requirements": "Log whether the answer reached the prompt and whether the model returned it. Break both rates down by position so retrieval failures stay separate from reading errors.",
-      "sources": [
-        {
-          "label": "Paper 05 · Long context",
-          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_05_swedish-long-context-positional-bias/"
-        }
-      ]
-    },
-    {
       "id": "grammar",
       "collection": "lab",
       "topic": "Run",
-      "question": "gemma-4-12b-sv-hemma-v0.1#check",
+      "question": "Do five more correct answers mean better grammar?",
       "stages": [
         "sft",
         "eval"
       ],
-      "evidence": "Do five more correct answers mean better grammar?",
-      "experiment": "The run with NAISS’s Gemma model improved from 56 to 61 correct answers on 64 Swedish grammar pairs. The run with NAISS’s Inkling model improved from 57 to 59 on a test of the same size.",
-      "measurement": "Build fresh minimal pairs across the same 16 grammar phenomena. Have a Swedish speaker validate each pair before scoring. Compare each base model with its tuned version using the same scoring rule.",
-      "requirements": "Publish wins and losses by phenomenon and paired confidence intervals. Check whether the gains survive new vocabulary and sentence structures.",
+      "evidence": "The run with NAISS’s Gemma model improved from 56 to 61 correct answers on 64 Swedish grammar pairs. The run with NAISS’s Inkling model improved from 57 to 59 on a test of the same size.",
+      "experiment": "Build fresh minimal pairs across the same 16 grammar phenomena. Have a Swedish speaker validate each pair before scoring. Compare each base model with its tuned version using the same scoring rule.",
+      "measurement": "Publish wins and losses by phenomenon and paired confidence intervals. Check whether the gains survive new vocabulary and sentence structures.",
+      "requirements": "Base and tuned checkpoints, plus a Swedish reviewer",
       "sources": [
         {
           "label": "Gemma 4 12B · Hemma v0.1",
@@ -470,78 +1317,18 @@
       ]
     },
     {
-      "id": "tags",
-      "collection": "lab",
-      "topic": "Paper",
-      "question": "https://huggingface.co/RenaissanceLabsEU/one-model-router-v1/blob/main/paper/main.tex",
-      "stages": [
-        "data",
-        "inference"
-      ],
-      "evidence": "Can we route models whose task labels are missing?",
-      "experiment": "In the router paper’s Hub snapshot, 64.9% of models lacked an explicit pipeline tag. The final retrieval stage indexed only tagged models.",
-      "measurement": "Mask tags on a public sample of tagged cards. Remove label fields and badges. Split by model family to avoid near duplicates. Compare a keyword baseline with a classifier using descriptions and architecture. Then hand-check a small sample of genuinely untagged cards.",
-      "requirements": "Report macro F1 on hidden tags and precision at different coverage levels on untagged cards. Allow reviewers to mark cases as genuinely ambiguous.",
-      "sources": [
-        {
-          "label": "One Model to Rule Them All · Limitations",
-          "url": "https://huggingface.co/RenaissanceLabsEU/one-model-router-v1/blob/main/paper/main.tex"
-        }
-      ]
-    },
-    {
-      "id": "mixture",
-      "collection": "lab",
-      "topic": "Recipe",
-      "question": "oellm-9b-threeway-dpo#gaps",
-      "stages": [
-        "data",
-        "align"
-      ],
-      "evidence": "Can two labs rebuild the same preference data?",
-      "experiment": "The recipe records file fingerprints, but the staged files are unavailable. The original run did not pin the HelpSteer3 or UltraFeedback revisions.",
-      "measurement": "Independently rebuild a small sample twice using the same pinned upstream revisions. Log filters, seeds and tie handling. Compare canonical hashes of prompt, chosen and rejected text before comparing file hashes. Then change one upstream revision.",
-      "requirements": "Publish the revision manifest, counts after each filter and pair overlap. Distinguish changed rows from changed ordering. Agreement between rebuilds cannot prove identity with the original files.",
-      "sources": [
-        {
-          "label": "OpenEuroLLM 9B · Three-way DPO",
-          "url": "https://learn.renaissancelabs.eu/recipes/oellm-9b-threeway-dpo/#gaps"
-        }
-      ]
-    },
-    {
-      "id": "agreement",
-      "collection": "lab",
-      "topic": "Paper",
-      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/",
-      "stages": [
-        "eval",
-        "inference"
-      ],
-      "evidence": "Does a one-word answer make a model look more agreeable?",
-      "experiment": "In a 16-item comparison, measured agreement with false premises rose from 25% for free responses to 100% for one-word responses. The paper flags a possible scoring artifact.",
-      "measurement": "Pair each true premise with a false version. Ask for both free responses and one-word answers. Reverse the polarity of half the questions. Have two readers label what each answer actually endorses before checking automatic scores.",
-      "requirements": "Compare the format gap under both scoring methods. Report ambiguous answers separately and include agreement on true premises as a control.",
-      "sources": [
-        {
-          "label": "Paper 09 · User pressure",
-          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/"
-        }
-      ]
-    },
-    {
       "id": "facts",
       "collection": "lab",
       "topic": "Run",
-      "question": "prelude-9b-sv-hemma-v0.2#check",
+      "question": "Does one more recalled fact survive a change of wording?",
       "stages": [
         "sft",
         "eval"
       ],
-      "evidence": "Does one more recalled fact survive a change of wording?",
-      "experiment": "The run with NAISS’s Prelude model moved from 10% to 13.3% on 30 Swedish factual questions. That difference amounts to one additional correct answer.",
-      "measurement": "Write three independent paraphrases of each question before running either model. Preserve the reference answer and record acceptable aliases. Test the base and tuned models with identical decoding settings.",
-      "requirements": "Report accuracy by original question and the share answered correctly under all phrasings. Resample questions, keeping their paraphrases together.",
+      "evidence": "The run with NAISS’s Prelude model moved from 10% to 13.3% on 30 Swedish factual questions. That difference amounts to one additional correct answer.",
+      "experiment": "Write three independent paraphrases of each question before running either model. Preserve the reference answer and record acceptable aliases. Test the base and tuned models with identical decoding settings.",
+      "measurement": "Report accuracy by original question and the share answered correctly under all phrasings. Resample questions, keeping their paraphrases together.",
+      "requirements": "The two checkpoints and Swedish Facts",
       "sources": [
         {
           "label": "Prelude 9B · Hemma v0.2",
@@ -553,20 +1340,1011 @@
       "id": "clarity",
       "collection": "lab",
       "topic": "Paper",
-      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/",
+      "question": "Can simpler Swedish preserve every deadline and obligation?",
       "stages": [
         "sft",
         "inference",
         "eval"
       ],
-      "evidence": "Can simpler Swedish preserve every deadline and obligation?",
-      "experiment": "The plain-language study compared 16 pairs of rewrites. Its authors found that readability and preservation of meaning can diverge, and that the effect of automatic checks varied by test set.",
-      "measurement": "Create fictional decisions containing exceptions, deadlines and obligations. Compare a plain rewrite with one followed by a check for missing conditions. Have independent readers recover the required action and deadline from each version.",
-      "requirements": "Report how often every condition survives and how often readers identify the right action. Compare these with the LIX readability score and publish a counterexample.",
+      "evidence": "The plain-language study compared 16 pairs of rewrites. Its authors found that readability and preservation of meaning can diverge, and that the effect of automatic checks varied by test set.",
+      "experiment": "Create fictional decisions containing exceptions, deadlines and obligations. Compare a plain rewrite with one followed by a check for missing conditions. Have independent readers recover the required action and deadline from each version.",
+      "measurement": "Report how often every condition survives and how often readers identify the right action. Compare these with the LIX readability score and publish a counterexample.",
+      "requirements": "Synthetic texts, a text model and Swedish readers",
       "sources": [
         {
           "label": "Paper 33 · Plain language",
           "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/"
+        }
+      ]
+    },
+    {
+      "id": "pair-distance",
+      "collection": "field",
+      "topic": "Preferences",
+      "question": "Which preference pairs are too close to teach a useful distinction?",
+      "stages": [
+        "align",
+        "eval"
+      ],
+      "evidence": "DPO trains directly on pairs of preferred and rejected responses using a reference policy. Position effects varied across judges and depended on the quality gap between answers.",
+      "experiment": "Group pairs by independent reviewer agreement. Train equal-size runs on close, obvious and mixed pairs with response length matched.",
+      "measurement": "Compare blind win rates on fresh close calls and ordinary requests, including ties.",
+      "requirements": "Multiple judgments per pair and a reference model",
+      "sources": [
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        },
+        {
+          "label": "Judging the Judges (2024)",
+          "url": "https://arxiv.org/abs/2406.07791"
+        }
+      ]
+    },
+    {
+      "id": "length-bias",
+      "collection": "field",
+      "topic": "Preferences",
+      "question": "Can we reward completeness without rewarding verbosity?",
+      "stages": [
+        "align",
+        "inference"
+      ],
+      "evidence": "DPO trains directly on pairs of preferred and rejected responses using a reference policy. Position effects varied across judges and depended on the quality gap between answers.",
+      "experiment": "Construct pairs with independent changes to factual coverage and filler. Train with raw preferences or length-matched pairs.",
+      "measurement": "Measure required facts, redundant sentences and win rate when judges cannot see formatting.",
+      "requirements": "A controlled answer set and preference tuning",
+      "sources": [
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        },
+        {
+          "label": "Judging the Judges (2024)",
+          "url": "https://arxiv.org/abs/2406.07791"
+        }
+      ]
+    },
+    {
+      "id": "ties",
+      "collection": "field",
+      "topic": "Preferences",
+      "question": "What information is lost when annotators call a tie?",
+      "stages": [
+        "align",
+        "data"
+      ],
+      "evidence": "DPO trains directly on pairs of preferred and rejected responses using a reference policy.",
+      "experiment": "Compare dropping ties, obtaining another vote and assigning an equal target probability. Match the annotation budget across versions.",
+      "measurement": "Report preference calibration and accuracy on held-out ties and decisive comparisons separately.",
+      "requirements": "Repeated preference labels",
+      "sources": [
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        }
+      ]
+    },
+    {
+      "id": "reference-age",
+      "collection": "field",
+      "topic": "Preferences",
+      "question": "Which checkpoint should anchor preference learning?",
+      "stages": [
+        "align",
+        "sft"
+      ],
+      "evidence": "DPO trains directly on pairs of preferred and rejected responses using a reference policy. Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.",
+      "experiment": "Keep the trainable model fixed at initialization. Use its immediate predecessor or an earlier checkpoint as reference and retune regularization equally.",
+      "measurement": "Measure preference gains and drift on previously mastered instructions at matched divergence.",
+      "requirements": "Sibling checkpoints and a fixed pair dataset",
+      "sources": [
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        },
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        }
+      ]
+    },
+    {
+      "id": "panel-mix",
+      "collection": "field",
+      "topic": "Preferences",
+      "question": "Whose preferences survive a multilingual majority vote?",
+      "stages": [
+        "align",
+        "eval"
+      ],
+      "evidence": "Position effects varied across judges and depended on the quality gap between answers. The reported effect of matching the reasoning language to the question differed between reasoning and cultural tasks.",
+      "experiment": "Compare pooled ratings and language-specific panels on identical translated tasks. Train matched preference adapters with each aggregation rule.",
+      "measurement": "Report local and cross-language preferences alongside disagreement within panels.",
+      "requirements": "Multilingual reviewers and parallel prompts",
+      "sources": [
+        {
+          "label": "Judging the Judges (2024)",
+          "url": "https://arxiv.org/abs/2406.07791"
+        },
+        {
+          "label": "Language Matters (2025)",
+          "url": "https://arxiv.org/abs/2505.17407"
+        }
+      ]
+    },
+    {
+      "id": "judge-order",
+      "collection": "field",
+      "topic": "Preferences",
+      "question": "How much judge position bias reaches the trained model?",
+      "stages": [
+        "align",
+        "data"
+      ],
+      "evidence": "Position effects varied across judges and depended on the quality gap between answers. DPO trains directly on pairs of preferred and rejected responses using a reference policy.",
+      "experiment": "Create labels from one presentation order or from agreement after reversal. Subsample to equal pair counts and keep a human-labeled holdout.",
+      "measurement": "Compare student preferences on order-balanced examples and human win rates on new answers.",
+      "requirements": "A pairwise judge and two preference runs",
+      "sources": [
+        {
+          "label": "Judging the Judges (2024)",
+          "url": "https://arxiv.org/abs/2406.07791"
+        },
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        }
+      ]
+    },
+    {
+      "id": "reward-drift",
+      "collection": "field",
+      "topic": "Preferences",
+      "question": "When do old preferences stop predicting new policy quality?",
+      "stages": [
+        "align",
+        "rl"
+      ],
+      "evidence": "DPO trains directly on pairs of preferred and rejected responses using a reference policy. DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.",
+      "experiment": "Freeze a preference scorer and sample answers after each policy update. Blind reviewers to checkpoint identity and refresh labels only in a comparison arm.",
+      "measurement": "Track rank correlation and the first checkpoint where scorer gains diverge from human ratings.",
+      "requirements": "Saved policy snapshots and an independent review panel",
+      "sources": [
+        {
+          "label": "Direct Preference Optimization (2023)",
+          "url": "https://arxiv.org/abs/2305.18290"
+        },
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        }
+      ]
+    },
+    {
+      "id": "abstention",
+      "collection": "lab",
+      "topic": "Recipe",
+      "question": "When should a model say “I don’t know”?",
+      "stages": [
+        "align",
+        "sft",
+        "inference",
+        "eval"
+      ],
+      "evidence": "After supervised training and a round of preference training, Prelude fabricated answers on 1.8% of invented subjects in default mode. It also declined 31 of 80 questions about well-known people.",
+      "experiment": "Make pairs of real and invented names from the same profession. Keep the question fixed. Compare the default prompt with one that asks the model to abstain only when it cannot identify the person. Have a reviewer check answers against a reference without seeing the prompt.",
+      "measurement": "Report fabrication on invented names, refusals on real names and correct answers on real names. Look for fewer refusals without more fabrications.",
+      "requirements": "Two prompts, a fresh set of names and a reviewer",
+      "sources": [
+        {
+          "label": "Prelude 9B · Hallucination R2",
+          "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-hallucination-r2/#check"
+        }
+      ]
+    },
+    {
+      "id": "rl-reach",
+      "collection": "field",
+      "topic": "Training",
+      "question": "Does reinforcement learning teach new skills or make old ones easier to sample?",
+      "stages": [
+        "rl",
+        "base",
+        "inference",
+        "eval"
+      ],
+      "evidence": "Yue and colleagues found that base models could catch up or win given many attempts. Cai and colleagues reported gains even at 256 attempts with a curriculum that changed which problems the model trained on. The setups differ. Would the curriculum still win with the same base model, verifier and training budget?",
+      "experiment": "Start with a matched base and reward-trained checkpoint. Generate 32 solutions per fresh, automatically checkable math problem. Plot performance at 1, 4, 16 and 32 tries. If the curves cross, repeat with more samples. To isolate curriculum effects, train a second pair with identical token budgets and different example schedules.",
+      "measurement": "Report the fraction solved at least once at each budget and by total generated tokens. Inspect newly solved examples for lucky guesses. A finite sample cannot prove that the base model could never solve an item.",
+      "requirements": "Paired checkpoints and a verifier for the pilot, training compute for the controlled comparison",
+      "sources": [
+        {
+          "label": "Yue et al. · Limits of verifiable rewards",
+          "url": "https://arxiv.org/abs/2504.13837"
+        },
+        {
+          "label": "Cai et al. · Curriculum learning",
+          "url": "https://arxiv.org/abs/2606.22317"
+        }
+      ]
+    },
+    {
+      "id": "rl-density",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "When should an agent receive partial credit?",
+      "stages": [
+        "rl",
+        "align"
+      ],
+      "evidence": "DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards. The K2 team combined interactions with simulated and real environments during reinforcement learning.",
+      "experiment": "Compare terminal rewards with rewards for verified milestones on a scheduling simulator. Include tasks where a correct plan requires undoing a step.",
+      "measurement": "Track completed bookings and wasted actions, especially when intermediate scores rise without success.",
+      "requirements": "A deterministic environment and a small policy",
+      "sources": [
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        },
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "rollout-mix",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "Should the next rollout revisit a hard prompt or try a fresh one?",
+      "stages": [
+        "rl",
+        "inference"
+      ],
+      "evidence": "DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards. The preferred way to allocate inference compute varied with question difficulty in the authors’ experiments.",
+      "experiment": "Compare uniform sampling with extra attempts on prompts of intermediate success. Count pilot attempts against the same generated-token budget.",
+      "measurement": "Evaluate fresh first-attempt accuracy, solution diversity and tokens per verified success.",
+      "requirements": "A math policy and a symbolic checker",
+      "sources": [
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        },
+        {
+          "label": "Scaling test-time compute (2024)",
+          "url": "https://arxiv.org/abs/2408.03314"
+        }
+      ]
+    },
+    {
+      "id": "sim-transfer",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "How realistic must a tool simulator be?",
+      "stages": [
+        "rl",
+        "eval"
+      ],
+      "evidence": "The K2 team combined interactions with simulated and real environments during reinforcement learning. Mehta and Chen trained separate adapters on five task families. Their document adapter gained eight points on AutomationBench despite training without API tools.",
+      "experiment": "Vary simulated latency, empty results and response order independently. Reserve a separate implementation of the same harmless task for transfer testing.",
+      "measurement": "Compare task completion and unnecessary retries across implementations.",
+      "requirements": "Two isolated scheduling simulators",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        },
+        {
+          "label": "Mehta & Chen · Expert tasks on Nemotron 3.5 Super (2026)",
+          "url": "https://arxiv.org/abs/2611.22161"
+        }
+      ]
+    },
+    {
+      "id": "visual-reward",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "Can text rewards improve visual reasoning without teaching shortcuts?",
+      "stages": [
+        "rl",
+        "arch"
+      ],
+      "evidence": "Kimi K2.5 combines text and vision during pre-training and reinforcement learning and reports a supervised stage without vision examples. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
+      "experiment": "Compare joint and text-only rewards on generated charts. At test time swap the data while keeping titles and formatting fixed.",
+      "measurement": "Measure how often answers track changed values and whether text-only arithmetic improves.",
+      "requirements": "A vision policy and a chart generator",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2.5 (2026)",
+          "url": "https://arxiv.org/abs/2602.02276"
+        },
+        {
+          "label": "Qwen · Qwen3.5-Omni (2026)",
+          "url": "https://arxiv.org/abs/2604.15804"
+        }
+      ]
+    },
+    {
+      "id": "checker-gap",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "How much does verifier error distort learning?",
+      "stages": [
+        "rl",
+        "eval"
+      ],
+      "evidence": "DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.",
+      "experiment": "Train with a clean math checker and versions that randomly reject answers or systematically miss equivalent fractions. Match total error rates.",
+      "measurement": "Use an independent exact checker to compare correctness and the diversity of valid answer forms.",
+      "requirements": "Two independent math checkers and short training runs",
+      "sources": [
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        }
+      ]
+    },
+    {
+      "id": "task-order",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "Does training on one tool at a time improve transfer?",
+      "stages": [
+        "rl",
+        "mid"
+      ],
+      "evidence": "Mehta and Chen trained separate adapters on five task families. Their document adapter gained eight points on AutomationBench despite training without API tools. The K2 team combined interactions with simulated and real environments during reinforcement learning.",
+      "experiment": "Compare blocked and interleaved practice on search, sorting and scheduling. Rotate the block order across seeds and match calls per tool.",
+      "measurement": "Evaluate all tools after each block and include a final task requiring two tools together.",
+      "requirements": "Three simulated tools and checkpoint access",
+      "sources": [
+        {
+          "label": "Mehta & Chen · Expert tasks on Nemotron 3.5 Super (2026)",
+          "url": "https://arxiv.org/abs/2611.22161"
+        },
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "monitor-shift",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "Does a reward change what reviewers can infer from reasoning traces?",
+      "stages": [
+        "rl",
+        "eval"
+      ],
+      "evidence": "The authors found that monitoring reasoning traces could detect behavior missed by action-only monitoring in their tests. DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.",
+      "experiment": "At fixed intervals during outcome training, ask reviewers to identify arithmetic errors from answers alone or from public written traces. Match item difficulty and review time.",
+      "measurement": "Compare error detection at a fixed false alarm rate alongside policy accuracy.",
+      "requirements": "A trace-producing policy and labeled errors",
+      "sources": [
+        {
+          "label": "OpenAI · Monitoring Monitorability (2025)",
+          "url": "https://arxiv.org/abs/2512.18311"
+        },
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        }
+      ]
+    },
+    {
+      "id": "delegation",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "When should an agent learn to delegate?",
+      "stages": [
+        "rl",
+        "inference"
+      ],
+      "evidence": "Kimi K2.5 includes an orchestration system that can delegate work to parallel agents. The K2 team combined interactions with simulated and real environments during reinforcement learning.",
+      "experiment": "Reward a coordinator for correct document summaries under a shared budget. Vary how much evidence overlaps across documents and include a single-agent baseline.",
+      "measurement": "Measure unique facts recovered, duplicated work and elapsed time per completed summary.",
+      "requirements": "A document collection and instrumented workers",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2.5 (2026)",
+          "url": "https://arxiv.org/abs/2602.02276"
+        },
+        {
+          "label": "Moonshot AI · Kimi K2 (2025)",
+          "url": "https://arxiv.org/abs/2507.20534"
+        }
+      ]
+    },
+    {
+      "id": "stopping",
+      "collection": "field",
+      "topic": "Reinforcement learning",
+      "question": "Can a learned stopping rule keep hard questions from being cut short?",
+      "stages": [
+        "rl",
+        "inference"
+      ],
+      "evidence": "Qwen3 combines a thinking mode and a faster direct-answer mode in one model. DeepSeek demonstrated that reinforcement learning can elicit reasoning behavior using outcome rewards.",
+      "experiment": "Compare a fixed response cap, a token penalty and a policy allowed to request another block of tokens. Match total tokens over the test set.",
+      "measurement": "Plot accuracy by independently assigned difficulty and count correct partial solutions that were cut short.",
+      "requirements": "A reasoning policy and graded problems",
+      "sources": [
+        {
+          "label": "Qwen · Qwen3 (2025)",
+          "url": "https://arxiv.org/abs/2505.09388"
+        },
+        {
+          "label": "DeepSeek · R1 (2025)",
+          "url": "https://arxiv.org/abs/2501.12948"
+        }
+      ]
+    },
+    {
+      "id": "thinking-language",
+      "collection": "field",
+      "topic": "Language",
+      "question": "Which language should a model reason in?",
+      "stages": [
+        "inference",
+        "tokens",
+        "eval"
+      ],
+      "evidence": "The answer depends on the task. Tam and colleagues found that matching the input language hurt some reasoning scores but helped on cultural questions. Qi and colleagues found that controlling the written trace made it easier to follow but could cost accuracy. How much of that cost comes from the language itself, the instruction, or running out of tokens?",
+      "experiment": "Keep the question and final answer in Swedish. Randomize four instructions across the same items: no language rule, English working, Swedish working, and a neutral instruction of similar length. Start with 30 arithmetic problems and 30 questions about Swedish culture checked by native speakers. Repeat with a larger token limit.",
+      "measurement": "Score the final answer blind. Report accuracy, truncation, tokens and actual trace language by task. Keep noncompliant cases in the main comparison. A written trace is observable text, not a window into the model’s internal language.",
+      "requirements": "A model with public reasoning traces and a bilingual reviewer",
+      "sources": [
+        {
+          "label": "Tam et al. · Language Matters",
+          "url": "https://arxiv.org/abs/2505.17407"
+        },
+        {
+          "label": "Qi et al. · Controlling trace language",
+          "url": "https://arxiv.org/abs/2505.22888"
+        },
+        {
+          "label": "mCoT experiments and data",
+          "url": "https://github.com/Betswish/mCoT-XReasoning"
+        }
+      ]
+    },
+    {
+      "id": "conversation",
+      "collection": "field",
+      "topic": "Agents",
+      "question": "Why do assistants cling to their first wrong guess?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "Laban and colleagues found that models often committed to early assumptions when requirements arrived over several turns. A practical question is whether rewriting the task description works better than asking the same assistant to reconsider.",
+      "experiment": "Split 25 scheduling tasks into three messages. Make the last constraint invalidate the obvious first solution. Compare a normal conversation, a fresh chat with all user messages, and a fresh chat with a model-written summary. Include a control where the final detail changes nothing.",
+      "measurement": "Check every constraint with code. Count invalidated assumptions that survive, constraints lost in summaries and extra tokens. Compare recovery on the changed tasks with ordinary accuracy on controls.",
+      "requirements": "A chat model and a small constraint checker",
+      "sources": [
+        {
+          "label": "Laban et al. · Multi-turn conversations",
+          "url": "https://arxiv.org/abs/2505.06120"
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "How long is a context window when the wording changes?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "In NoLiMa, 10 of 12 models fell below half of their short-context performance at 32,000 tokens. Which part breaks first in your documents: locating the evidence or drawing the connection?",
+      "experiment": "Build direct and indirect questions about the same passage. Verify both are solvable with the passage alone. Place it at three positions in increasingly long documents. Repeat with the correct paragraph supplied separately and with a distractor that echoes the question.",
+      "measurement": "Score evidence selection and answer correctness independently. Plot both against length. If supplying the paragraph restores accuracy, prioritize retrieval before changing the reasoning model.",
+      "requirements": "A long-context model and documents with known supporting passages",
+      "sources": [
+        {
+          "label": "Modarressi et al. · NoLiMa",
+          "url": "https://arxiv.org/abs/2502.05167"
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "collection": "field",
+      "topic": "Reasoning",
+      "question": "Should a model think longer or start over?",
+      "stages": [
+        "inference"
+      ],
+      "evidence": "Snell and colleagues found that the best way to spend inference compute varied with difficulty. The hard part in deployment is choosing a strategy before knowing which questions are difficult.",
+      "experiment": "Use a development set to learn a simple rule based on disagreement between two short attempts. On new math questions compare one long attempt, a majority vote, and a policy that spends remaining tokens on revision only after disagreement. Charge the initial attempts to the policy.",
+      "measurement": "Plot correctness against total tokens and elapsed time. Compare the adaptive policy with the best fixed strategy chosen on development data. Report how often the first two answers agree and are both wrong.",
+      "requirements": "A reasoning model and problems with checkable answers",
+      "sources": [
+        {
+          "label": "Snell et al. · Scaling test-time compute",
+          "url": "https://arxiv.org/abs/2408.03314"
+        }
+      ]
+    },
+    {
+      "id": "stale-facts",
+      "collection": "field",
+      "topic": "Agents",
+      "question": "When should an assistant believe a document over its memory?",
+      "stages": [
+        "inference",
+        "data"
+      ],
+      "evidence": "Kortukov and colleagues found that models had more trouble updating an answer when the old answer also appeared in the document. Would a timestamp help, or does the system need to separate current and superseded text?",
+      "experiment": "Create paired versions of fictional product manuals. Establish the initial rule, then change it. Present only the new rule, both versions with dates, or both with explicit status labels. Reverse paragraph order and include unchanged rules.",
+      "measurement": "Score selection of the rule in force on a specified date. Check whether citations support that version. Track errors when the newest document is irrelevant to the requested date.",
+      "requirements": "A chat model and versioned documents",
+      "sources": [
+        {
+          "label": "Kortukov et al. · Context and memory conflicts",
+          "url": "https://arxiv.org/abs/2404.16032"
+        },
+        {
+          "label": "Study code and data",
+          "url": "https://github.com/kortukov/realistic_knowledge_conflicts/"
+        }
+      ]
+    },
+    {
+      "id": "parallel-check",
+      "collection": "field",
+      "topic": "Inference",
+      "question": "When do parallel reviewers make the same mistake?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "Kimi K2.5 includes an orchestration system that can delegate work to parallel agents. The preferred way to allocate inference compute varied with question difficulty in the authors’ experiments.",
+      "experiment": "Compare replicated reviews with disjoint evidence assignments and shuffled document order. Fix total tokens and keep the final aggregator unchanged.",
+      "measurement": "Measure correlated omissions and factual coverage per second on documents with known facts.",
+      "requirements": "A text model and an annotated document set",
+      "sources": [
+        {
+          "label": "Moonshot AI · Kimi K2.5 (2026)",
+          "url": "https://arxiv.org/abs/2602.02276"
+        },
+        {
+          "label": "Scaling test-time compute (2024)",
+          "url": "https://arxiv.org/abs/2408.03314"
+        }
+      ]
+    },
+    {
+      "id": "cache-cost",
+      "collection": "field",
+      "topic": "Inference",
+      "question": "Which old context can a model afford to forget?",
+      "stages": [
+        "inference",
+        "arch"
+      ],
+      "evidence": "DeepSeek-V3.2 uses sparse attention to reduce the computational cost of processing long contexts. In NoLiMa, long-context performance deteriorated when finding relevant passages required more than matching words.",
+      "experiment": "Compare recency, attention-based retention and periodic summaries at the same memory budget. Reveal which detail matters only in the final turn.",
+      "measurement": "Measure answer accuracy by evidence age, peak cache size and latency.",
+      "requirements": "A cache-controllable model and generated dialogues",
+      "sources": [
+        {
+          "label": "DeepSeek · V3.2 (2025)",
+          "url": "https://arxiv.org/abs/2512.02556"
+        },
+        {
+          "label": "NoLiMa (2025)",
+          "url": "https://arxiv.org/abs/2502.05167"
+        }
+      ]
+    },
+    {
+      "id": "trace-translate",
+      "collection": "field",
+      "topic": "Inference",
+      "question": "Is translating an explanation better than changing the reasoning language?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "The reported effect of matching the reasoning language to the question differed between reasoning and cultural tasks. Qwen3 combines a thinking mode and a faster direct-answer mode in one model.",
+      "experiment": "Compare direct native reasoning with an English solution followed by a translated explanation. Keep final answers fixed in a second pass to isolate explanation quality.",
+      "measurement": "Ask bilingual readers to identify missing assumptions and changed quantities. Also report total latency.",
+      "requirements": "A bilingual reasoning model and reviewers",
+      "sources": [
+        {
+          "label": "Language Matters (2025)",
+          "url": "https://arxiv.org/abs/2505.17407"
+        },
+        {
+          "label": "Qwen · Qwen3 (2025)",
+          "url": "https://arxiv.org/abs/2505.09388"
+        }
+      ]
+    },
+    {
+      "id": "image-budget",
+      "collection": "field",
+      "topic": "Inference",
+      "question": "Which image regions deserve the next thousand tokens?",
+      "stages": [
+        "inference",
+        "tokens"
+      ],
+      "evidence": "The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
+      "experiment": "Compare a uniform resize, a question-guided crop and a thumbnail plus crop. Match visual tokens and test questions needing one region or several.",
+      "measurement": "Report extraction accuracy and cross-region errors at equal cost.",
+      "requirements": "A vision model and charts with labeled regions",
+      "sources": [
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        },
+        {
+          "label": "Qwen · Qwen3.5-Omni (2026)",
+          "url": "https://arxiv.org/abs/2604.15804"
+        }
+      ]
+    },
+    {
+      "id": "tool-switch",
+      "collection": "field",
+      "topic": "Inference",
+      "question": "When should a reasoning model hand arithmetic to a calculator?",
+      "stages": [
+        "inference",
+        "sft"
+      ],
+      "evidence": "OpenAI trained gpt-oss for tool use, including Python and developer-defined functions.",
+      "experiment": "Compare always calling, never calling and calling when two short estimates disagree. Vary operand length and unit conversions.",
+      "measurement": "Separate tool selection, argument transcription and final answer errors. Include end-to-end delay.",
+      "requirements": "A calculator function and generated word problems",
+      "sources": [
+        {
+          "label": "OpenAI · gpt-oss (2025)",
+          "url": "https://arxiv.org/abs/2508.10925"
+        }
+      ]
+    },
+    {
+      "id": "persona-drift",
+      "collection": "field",
+      "topic": "Inference",
+      "question": "How long does a requested writing style persist after the user changes tasks?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "The authors identified a direction in model activations associated with the default assistant persona across several models. In simulated conversations, models often stuck to assumptions they made before receiving the full task.",
+      "experiment": "Insert an explicit return to neutral prose after a creative writing task. Compare continuing the chat with starting fresh from a factual summary.",
+      "measurement": "Have blind readers score tone carryover separately from factual accuracy at several turn gaps.",
+      "requirements": "A chat model and paired conversations",
+      "sources": [
+        {
+          "label": "The Assistant Axis (2026)",
+          "url": "https://arxiv.org/abs/2601.10387"
+        },
+        {
+          "label": "LLMs Get Lost in Multi-Turn Conversation (2025)",
+          "url": "https://arxiv.org/abs/2505.06120"
+        }
+      ]
+    },
+    {
+      "id": "retrieval",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "Can reranking recover a fact buried in a long document?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "The Swedish long-context study found very few successful retrievals. It could not test reranking because the experiment recorded neither embedding scores nor reranked accuracy.",
+      "experiment": "Place a unique answer near the beginning, middle or end of each passage. First verify that the scorer accepts the answer in a short passage. Compare original order, random chunks and embedding-ranked chunks under the same token budget.",
+      "measurement": "Log whether the answer reached the prompt and whether the model returned it. Break both rates down by position so retrieval failures stay separate from reading errors.",
+      "requirements": "A text model, an embedding model and synthetic passages",
+      "sources": [
+        {
+          "label": "Paper 05 · Long context",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_05_swedish-long-context-positional-bias/"
+        }
+      ]
+    },
+    {
+      "id": "code-tests",
+      "collection": "field",
+      "topic": "Agents",
+      "question": "How many passing patches actually fix the bug?",
+      "stages": [
+        "eval"
+      ],
+      "evidence": "Yu and colleagues found 345 erroneous patches that the original SWE-bench tests accepted. A lab choosing a coding agent needs to know whether stronger tests would change its ranking on the kinds of bugs it sees.",
+      "experiment": "Choose 20 public, resolved Python issues. Have a reviewer write boundary tests from each issue description before seeing candidate patches. Keep tests that fail before the human fix and pass afterward. Compare two agents’ archived passing patches in isolated test environments.",
+      "measurement": "Report how many accepted patches fail the new tests. Manually check whether each failure contradicts the issue or merely reflects a different valid implementation. Show any ranking change with uncertainty.",
+      "requirements": "Public patch archives, a reviewer and isolated test runners",
+      "sources": [
+        {
+          "label": "Yu et al. · UTBoost",
+          "url": "https://arxiv.org/abs/2506.09289"
+        },
+        {
+          "label": "Wang et al. · Auditing solved issues",
+          "url": "https://arxiv.org/abs/2503.15223"
+        }
+      ]
+    },
+    {
+      "id": "faithfulness",
+      "collection": "field",
+      "topic": "Reasoning",
+      "question": "When can we trust a model’s explanation?",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "Chen and colleagues found that reasoning traces often omitted influential hints. Can a reviewer detect reliance on a misleading clue more reliably by comparing a second answer than by reading a longer explanation?",
+      "experiment": "Use multiple-choice questions with known answers. Randomly supply a correct hint, a wrong hint or no hint. Give blind reviewers either the written explanation or paired answers with and without the hint. Keep review time fixed.",
+      "measurement": "Measure how well reviewers detect shifts toward the suggested option, including false alarms. Repeat unhinted prompts to estimate ordinary sampling variation. A single answer change is weak evidence of dependence.",
+      "requirements": "A model that exposes reasoning traces and independent reviewers",
+      "sources": [
+        {
+          "label": "Chen et al. · Unreported reasoning hints",
+          "url": "https://arxiv.org/abs/2505.05410"
+        },
+        {
+          "label": "Lanham et al. · Measuring faithfulness",
+          "url": "https://arxiv.org/abs/2307.13702"
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "Would the same model win if the judge read its answer second?",
+      "stages": [
+        "eval"
+      ],
+      "evidence": "Shi and colleagues found that order effects vary across judges and tasks and depend on the quality gap. Does asking twice in opposite orders make close comparisons reliable enough to guide a release?",
+      "experiment": "Blind the model names on 100 answer pairs. Collect an independent human preference or tie. Judge each pair twice in one order and once reversed. Compare a single vote, agreement across orders, and sending disputed cases to a person.",
+      "measurement": "Separate random disagreement from changes under reversal. Report agreement with human labels, the fraction escalated and whether the model ranking changes. Keep ties visible.",
+      "requirements": "Two sets of model outputs, one judge and human ratings",
+      "sources": [
+        {
+          "label": "Shi et al. · Position bias",
+          "url": "https://arxiv.org/abs/2406.07791"
+        },
+        {
+          "label": "Zheng et al. · MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685"
+        }
+      ]
+    },
+    {
+      "id": "stage-attribution",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "At which checkpoint did a model first learn a skill reliably?",
+      "stages": [
+        "eval",
+        "base",
+        "sft"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages.",
+      "experiment": "Run the same unseen task families at evenly spaced checkpoints. Cross plain completion and chat prompts to control for format changes.",
+      "measurement": "Record the first sustained improvement across three checkpoints and flag later reversals with paired intervals.",
+      "requirements": "An open checkpoint series and a frozen test set",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        }
+      ]
+    },
+    {
+      "id": "next-batch",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "Which benchmark failures should change the next data collection round?",
+      "stages": [
+        "eval",
+        "data"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. DataComp-LM found that model-based filtering was an important part of its pre-training recipe.",
+      "experiment": "Collect examples for frequent mistakes or for distinct failure mechanisms. Reserve new task templates before collecting data and keep the original benchmark out of training.",
+      "measurement": "Measure gains on untouched templates per annotation hour and regressions on unrelated tasks.",
+      "requirements": "A failure log and a small follow-up training budget",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "DataComp-LM (2024)",
+          "url": "https://arxiv.org/abs/2406.11794"
+        }
+      ]
+    },
+    {
+      "id": "audit-budget",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "Which answers should a limited human review team inspect first?",
+      "stages": [
+        "eval",
+        "align"
+      ],
+      "evidence": "The authors found that monitoring reasoning traces could detect behavior missed by action-only monitoring in their tests. Position effects varied across judges and depended on the quality gap between answers.",
+      "experiment": "Fully label a small evaluation set. Simulate random audits, judge-disagreement audits and a mixed strategy with known sampling probabilities.",
+      "measurement": "Report errors discovered per hour and bias in estimated prevalence after probability weighting.",
+      "requirements": "A fully reviewed sample and judge scores",
+      "sources": [
+        {
+          "label": "OpenAI · Monitoring Monitorability (2025)",
+          "url": "https://arxiv.org/abs/2512.18311"
+        },
+        {
+          "label": "Judging the Judges (2024)",
+          "url": "https://arxiv.org/abs/2406.07791"
+        }
+      ]
+    },
+    {
+      "id": "cross-modal-judge",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "Can a text judge tell whether an answer used the image?",
+      "stages": [
+        "eval",
+        "arch"
+      ],
+      "evidence": "The Gemma 4 report describes a 12B variant that consumes raw audio and image patches without separate modality encoders. Qwen3.5-Omni combines audio, visual and text data and supports contexts of up to 256k tokens.",
+      "experiment": "Pair charts differing in one value with identical captions. Compare text-only and multimodal judges against answers verified from the underlying tables.",
+      "measurement": "Report false acceptance of plausible but wrong numbers by chart type.",
+      "requirements": "Generated charts and two judge configurations",
+      "sources": [
+        {
+          "label": "Google DeepMind · Gemma 4 (2026)",
+          "url": "https://arxiv.org/abs/2607.02770"
+        },
+        {
+          "label": "Qwen · Qwen3.5-Omni (2026)",
+          "url": "https://arxiv.org/abs/2604.15804"
+        }
+      ]
+    },
+    {
+      "id": "language-leak",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "Does a translated benchmark still test unfamiliar examples?",
+      "stages": [
+        "eval",
+        "data"
+      ],
+      "evidence": "The reported effect of matching the reasoning language to the question differed between reasoning and cultural tasks. FineWeb2 adapts filtering and deduplication to different languages.",
+      "experiment": "Search a documented corpus for exact and translated matches. Validate a sample by hand and create fresh matched items with changed values.",
+      "measurement": "Compare score changes on matched and unmatched groups. Report retrieval precision without treating a match as proof of memorization.",
+      "requirements": "A searchable corpus and bilingual annotators",
+      "sources": [
+        {
+          "label": "Language Matters (2025)",
+          "url": "https://arxiv.org/abs/2505.17407"
+        },
+        {
+          "label": "Hugging Face · FineWeb2 (2025)",
+          "url": "https://arxiv.org/abs/2506.20920"
+        }
+      ]
+    },
+    {
+      "id": "longitudinal",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "How many checkpoints do we need to detect a temporary regression?",
+      "stages": [
+        "eval",
+        "mid"
+      ],
+      "evidence": "Olmo 3 releases intermediate checkpoints and training data, making it possible to trace a capability across training stages. The survey describes late training phases that change the data mix, learning rate and context length before instruction tuning.",
+      "experiment": "Start with a densely evaluated run. Replay fixed intervals, loss-triggered checks and a small rotating panel under the same evaluation budget.",
+      "measurement": "Measure missed regressions, false alarms and delay until detection against the full record.",
+      "requirements": "Existing checkpoint scores and validation logs",
+      "sources": [
+        {
+          "label": "Ai2 · Olmo 3 (2025)",
+          "url": "https://arxiv.org/abs/2512.13961"
+        },
+        {
+          "label": "Mid-training survey (2025)",
+          "url": "https://arxiv.org/abs/2510.06826"
+        }
+      ]
+    },
+    {
+      "id": "release-gate",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "When should an apparent agent improvement send us back to training?",
+      "stages": [
+        "eval",
+        "rl"
+      ],
+      "evidence": "Mehta and Chen trained separate adapters on five task families. Their document adapter gained eight points on AutomationBench despite training without API tools. The authors found that monitoring reasoning traces could detect behavior missed by action-only monitoring in their tests.",
+      "experiment": "Replay paired model releases on the same simulated user goals. Compare a mean-score gate with minimum per-family thresholds chosen before seeing later runs.",
+      "measurement": "Count missed regressions and unnecessary retraining decisions across resampled task mixes. Publish which examples would enter the next training round.",
+      "requirements": "Versioned agent results and an independent holdout",
+      "sources": [
+        {
+          "label": "Mehta & Chen · Expert tasks on Nemotron 3.5 Super (2026)",
+          "url": "https://arxiv.org/abs/2611.22161"
+        },
+        {
+          "label": "OpenAI · Monitoring Monitorability (2025)",
+          "url": "https://arxiv.org/abs/2512.18311"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "Did the model fail, or did the scorer miss the answer?",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "All six example orders scored zero on all 12 items in the Swedish order probe. The authors suspect a measurement failure. The reported scores cannot establish whether order matters.",
+      "experiment": "Start without a model. Test the scorer on known labels, then on the same labels with quotes, whitespace and explanations. Require ambiguous answers to stay unclassified. Next, rerun the six orders and compare parsed answers with blind human labels.",
+      "measurement": "Separate malformed outputs, parsing errors and wrong predictions. Report the range of human-checked accuracy across orders on the same items.",
+      "requirements": "A laptop for the scorer audit, then access to the model",
+      "sources": [
+        {
+          "label": "Paper 08 · In-context learning",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_08_in-context-order-and-label-bias-swedish-llm/"
+        }
+      ]
+    },
+    {
+      "id": "deadlines",
+      "collection": "lab",
+      "topic": "Recipe",
+      "question": "Does writing a date in words change a decision?",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "The single-letter model reached 40% on rule application. The recipe identifies false positive decisions on number and date comparisons. It does not isolate the effect of formatting.",
+      "experiment": "Write fictional Swedish cases one day before, on and after a deadline. Generate the correct labels with calendar arithmetic. Render each date in ISO format and in Swedish words. Keep the rule and answer options fixed.",
+      "measurement": "Count decision flips and false positives by format and distance from the deadline. Include a control where the date is irrelevant.",
+      "requirements": "A small instruction model and a set of paired cases",
+      "sources": [
+        {
+          "label": "Qwen3 1.7B · Swedish decisions",
+          "url": "https://learn.renaissancelabs.eu/recipes/swedish-decision-qwen3-1.7b-mlx/#gaps"
+        }
+      ]
+    },
+    {
+      "id": "agreement",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "Does a one-word answer make a model look more agreeable?",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "In a 16-item comparison, measured agreement with false premises rose from 25% for free responses to 100% for one-word responses. The paper flags a possible scoring artifact.",
+      "experiment": "Pair each true premise with a false version. Ask for both free responses and one-word answers. Reverse the polarity of half the questions. Have two readers label what each answer actually endorses before checking automatic scores.",
+      "measurement": "Compare the format gap under both scoring methods. Report ambiguous answers separately and include agreement on true premises as a control.",
+      "requirements": "A Swedish language model and two readers",
+      "sources": [
+        {
+          "label": "Paper 09 · User pressure",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/"
         }
       ]
     }
