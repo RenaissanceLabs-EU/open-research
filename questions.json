@@ -1,0 +1,574 @@
+{
+  "stages": {
+    "data": [
+      "Data",
+      "Which examples should we collect, repeat or leave out?"
+    ],
+    "tokens": [
+      "Tokenization",
+      "How does breaking text into tokens change what fits in a model’s context?"
+    ],
+    "base": [
+      "Pre-training",
+      "How should a lab divide compute between model size, fresh text and repeated examples?"
+    ],
+    "sft": [
+      "Fine-tuning",
+      "What changes when we teach a base model by example?"
+    ],
+    "align": [
+      "Preferences & RL",
+      "How do preference pairs and verifiable rewards shape the answers a model produces?"
+    ],
+    "inference": [
+      "Inference",
+      "How do prompts, retrieval and extra computation change an answer at run time?"
+    ],
+    "eval": [
+      "Evaluation",
+      "How can we tell a genuine improvement from a change in scoring?"
+    ]
+  },
+  "questions": [
+    {
+      "id": "thinking-language",
+      "collection": "field",
+      "topic": "Language",
+      "question": "Which language should a model reason in?",
+      "stages": [
+        "inference",
+        "tokens",
+        "eval"
+      ],
+      "evidence": "The answer depends on the task. Tam and colleagues found that matching the input language hurt some reasoning scores but helped on cultural questions. Qi and colleagues found that controlling the written trace made it easier to follow but could cost accuracy. How much of that cost comes from the language itself, the instruction, or running out of tokens?",
+      "experiment": "Keep the question and final answer in Swedish. Randomize four instructions across the same items: no language rule, English working, Swedish working, and a neutral instruction of similar length. Start with 30 arithmetic problems and 30 questions about Swedish culture checked by native speakers. Repeat with a larger token limit.",
+      "measurement": "Score the final answer blind. Report accuracy, truncation, tokens and actual trace language by task. Keep noncompliant cases in the main comparison. A written trace is observable text, not a window into the model’s internal language.",
+      "requirements": "A model with public reasoning traces and a bilingual reviewer",
+      "sources": [
+        {
+          "label": "Tam et al. · Language Matters",
+          "url": "https://arxiv.org/abs/2505.17407"
+        },
+        {
+          "label": "Qi et al. · Controlling trace language",
+          "url": "https://arxiv.org/abs/2505.22888"
+        },
+        {
+          "label": "mCoT experiments and data",
+          "url": "https://github.com/Betswish/mCoT-XReasoning"
+        }
+      ]
+    },
+    {
+      "id": "rl-reach",
+      "collection": "field",
+      "topic": "Training",
+      "question": "Does reinforcement learning teach new skills or make old ones easier to sample?",
+      "stages": [
+        "align",
+        "base",
+        "inference",
+        "eval"
+      ],
+      "evidence": "Yue and colleagues found that base models could catch up or win given many attempts. Cai and colleagues reported gains even at 256 attempts with a curriculum that changed which problems the model trained on. The setups differ. Would the curriculum still win with the same base model, verifier and training budget?",
+      "experiment": "Start with a matched base and reward-trained checkpoint. Generate 32 solutions per fresh, automatically checkable math problem. Plot performance at 1, 4, 16 and 32 tries. If the curves cross, repeat with more samples. To isolate curriculum effects, train a second pair with identical token budgets and different example schedules.",
+      "measurement": "Report the fraction solved at least once at each budget and by total generated tokens. Inspect newly solved examples for lucky guesses. A finite sample cannot prove that the base model could never solve an item.",
+      "requirements": "Paired checkpoints and a verifier for the pilot, training compute for the controlled comparison",
+      "sources": [
+        {
+          "label": "Yue et al. · Limits of verifiable rewards",
+          "url": "https://arxiv.org/abs/2504.13837"
+        },
+        {
+          "label": "Cai et al. · Curriculum learning",
+          "url": "https://arxiv.org/abs/2606.22317"
+        }
+      ]
+    },
+    {
+      "id": "conversation",
+      "collection": "field",
+      "topic": "Agents",
+      "question": "Why do assistants cling to their first wrong guess?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "Laban and colleagues found that models often committed to early assumptions when requirements arrived over several turns. A practical question is whether rewriting the task description works better than asking the same assistant to reconsider.",
+      "experiment": "Split 25 scheduling tasks into three messages. Make the last constraint invalidate the obvious first solution. Compare a normal conversation, a fresh chat with all user messages, and a fresh chat with a model-written summary. Include a control where the final detail changes nothing.",
+      "measurement": "Check every constraint with code. Count invalidated assumptions that survive, constraints lost in summaries and extra tokens. Compare recovery on the changed tasks with ordinary accuracy on controls.",
+      "requirements": "A chat model and a small constraint checker",
+      "sources": [
+        {
+          "label": "Laban et al. · Multi-turn conversations",
+          "url": "https://arxiv.org/abs/2505.06120"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-data",
+      "collection": "field",
+      "topic": "Training",
+      "question": "How much human data should survive each round of synthetic training?",
+      "stages": [
+        "data",
+        "base"
+      ],
+      "evidence": "Shumailov and colleagues showed that rare patterns can disappear during recursive training. Gerstgrasser and colleagues showed how accumulating data can avoid collapse in their settings. Keeping everything gets expensive. Which retention policy protects the long tail under a fixed budget?",
+      "experiment": "Train a small model on text from a synthetic grammar with known rare constructions. Across five generations, replace the data entirely, keep a random quarter of the original examples, or reserve the same space for rare constructions. Match training tokens and repeat across seeds.",
+      "measurement": "Track likelihood on a frozen sample of the original distribution, recall of rare constructions and duplication per generation. Compare against repeated training on original data alone.",
+      "requirements": "A small language model and a generator with known frequencies",
+      "sources": [
+        {
+          "label": "Shumailov et al. · Recursive training",
+          "url": "https://arxiv.org/abs/2305.17493"
+        },
+        {
+          "label": "Gerstgrasser et al. · Accumulating data",
+          "url": "https://arxiv.org/abs/2404.01413"
+        }
+      ]
+    },
+    {
+      "id": "code-tests",
+      "collection": "field",
+      "topic": "Agents",
+      "question": "How many passing patches actually fix the bug?",
+      "stages": [
+        "eval"
+      ],
+      "evidence": "Yu and colleagues found 345 erroneous patches that the original SWE-bench tests accepted. A lab choosing a coding agent needs to know whether stronger tests would change its ranking on the kinds of bugs it sees.",
+      "experiment": "Choose 20 public, resolved Python issues. Have a reviewer write boundary tests from each issue description before seeing candidate patches. Keep tests that fail before the human fix and pass afterward. Compare two agents’ archived passing patches in isolated test environments.",
+      "measurement": "Report how many accepted patches fail the new tests. Manually check whether each failure contradicts the issue or merely reflects a different valid implementation. Show any ranking change with uncertainty.",
+      "requirements": "Public patch archives, a reviewer and isolated test runners",
+      "sources": [
+        {
+          "label": "Yu et al. · UTBoost",
+          "url": "https://arxiv.org/abs/2506.09289"
+        },
+        {
+          "label": "Wang et al. · Auditing solved issues",
+          "url": "https://arxiv.org/abs/2503.15223"
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "How long is a context window when the wording changes?",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "In NoLiMa, 10 of 12 models fell below half of their short-context performance at 32,000 tokens. Which part breaks first in your documents: locating the evidence or drawing the connection?",
+      "experiment": "Build direct and indirect questions about the same passage. Verify both are solvable with the passage alone. Place it at three positions in increasingly long documents. Repeat with the correct paragraph supplied separately and with a distractor that echoes the question.",
+      "measurement": "Score evidence selection and answer correctness independently. Plot both against length. If supplying the paragraph restores accuracy, prioritize retrieval before changing the reasoning model.",
+      "requirements": "A long-context model and documents with known supporting passages",
+      "sources": [
+        {
+          "label": "Modarressi et al. · NoLiMa",
+          "url": "https://arxiv.org/abs/2502.05167"
+        }
+      ]
+    },
+    {
+      "id": "faithfulness",
+      "collection": "field",
+      "topic": "Reasoning",
+      "question": "When can we trust a model’s explanation?",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "Chen and colleagues found that reasoning traces often omitted influential hints. Can a reviewer detect reliance on a misleading clue more reliably by comparing a second answer than by reading a longer explanation?",
+      "experiment": "Use multiple-choice questions with known answers. Randomly supply a correct hint, a wrong hint or no hint. Give blind reviewers either the written explanation or paired answers with and without the hint. Keep review time fixed.",
+      "measurement": "Measure how well reviewers detect shifts toward the suggested option, including false alarms. Repeat unhinted prompts to estimate ordinary sampling variation. A single answer change is weak evidence of dependence.",
+      "requirements": "A model that exposes reasoning traces and independent reviewers",
+      "sources": [
+        {
+          "label": "Chen et al. · Unreported reasoning hints",
+          "url": "https://arxiv.org/abs/2505.05410"
+        },
+        {
+          "label": "Lanham et al. · Measuring faithfulness",
+          "url": "https://arxiv.org/abs/2307.13702"
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "collection": "field",
+      "topic": "Reasoning",
+      "question": "Should a model think longer or start over?",
+      "stages": [
+        "inference"
+      ],
+      "evidence": "Snell and colleagues found that the best way to spend inference compute varied with difficulty. The hard part in deployment is choosing a strategy before knowing which questions are difficult.",
+      "experiment": "Use a development set to learn a simple rule based on disagreement between two short attempts. On new math questions compare one long attempt, a majority vote, and a policy that spends remaining tokens on revision only after disagreement. Charge the initial attempts to the policy.",
+      "measurement": "Plot correctness against total tokens and elapsed time. Compare the adaptive policy with the best fixed strategy chosen on development data. Report how often the first two answers agree and are both wrong.",
+      "requirements": "A reasoning model and problems with checkable answers",
+      "sources": [
+        {
+          "label": "Snell et al. · Scaling test-time compute",
+          "url": "https://arxiv.org/abs/2408.03314"
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "collection": "field",
+      "topic": "Evaluation",
+      "question": "Would the same model win if the judge read its answer second?",
+      "stages": [
+        "eval"
+      ],
+      "evidence": "Shi and colleagues found that order effects vary across judges and tasks and depend on the quality gap. Does asking twice in opposite orders make close comparisons reliable enough to guide a release?",
+      "experiment": "Blind the model names on 100 answer pairs. Collect an independent human preference or tie. Judge each pair twice in one order and once reversed. Compare a single vote, agreement across orders, and sending disputed cases to a person.",
+      "measurement": "Separate random disagreement from changes under reversal. Report agreement with human labels, the fraction escalated and whether the model ranking changes. Keep ties visible.",
+      "requirements": "Two sets of model outputs, one judge and human ratings",
+      "sources": [
+        {
+          "label": "Shi et al. · Position bias",
+          "url": "https://arxiv.org/abs/2406.07791"
+        },
+        {
+          "label": "Zheng et al. · MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685"
+        }
+      ]
+    },
+    {
+      "id": "stale-facts",
+      "collection": "field",
+      "topic": "Agents",
+      "question": "When should an assistant believe a document over its memory?",
+      "stages": [
+        "inference",
+        "data"
+      ],
+      "evidence": "Kortukov and colleagues found that models had more trouble updating an answer when the old answer also appeared in the document. Would a timestamp help, or does the system need to separate current and superseded text?",
+      "experiment": "Create paired versions of fictional product manuals. Establish the initial rule, then change it. Present only the new rule, both versions with dates, or both with explicit status labels. Reverse paragraph order and include unchanged rules.",
+      "measurement": "Score selection of the rule in force on a specified date. Check whether citations support that version. Track errors when the newest document is irrelevant to the requested date.",
+      "requirements": "A chat model and versioned documents",
+      "sources": [
+        {
+          "label": "Kortukov et al. · Context and memory conflicts",
+          "url": "https://arxiv.org/abs/2404.16032"
+        },
+        {
+          "label": "Study code and data",
+          "url": "https://github.com/kortukov/realistic_knowledge_conflicts/"
+        }
+      ]
+    },
+    {
+      "id": "tokens",
+      "collection": "field",
+      "topic": "Language",
+      "question": "Who gets less context for the same price?",
+      "stages": [
+        "tokens",
+        "inference",
+        "eval"
+      ],
+      "evidence": "Petrov and colleagues measured large differences in token counts for translated texts. How much of a multilingual accuracy gap comes from missing evidence at the cutoff?",
+      "experiment": "Start with a CPU audit. Tokenize parallel documents with two public tokenizers. Mark where the answer appears in each translation. Then compare a model under a fixed token cap and a cap that preserves the same complete paragraphs across languages.",
+      "measurement": "Report cost per complete document, how often the evidence survives and accuracy when it survives. Have native speakers check the pairs with the largest differences.",
+      "requirements": "A laptop for token counts, a multilingual model for the second stage",
+      "sources": [
+        {
+          "label": "Petrov et al. · Tokenizer fairness",
+          "url": "https://arxiv.org/abs/2305.15425"
+        }
+      ]
+    },
+    {
+      "id": "diversity",
+      "collection": "field",
+      "topic": "Training",
+      "question": "Should the next thousand examples cover new tasks or harder cases?",
+      "stages": [
+        "sft",
+        "data"
+      ],
+      "evidence": "Zhang and colleagues found benefits from diversity across domains in their generalization tests. A specialist model also needs to keep improving on the tasks its users already bring. Where does extra breadth stop paying off?",
+      "experiment": "Fine-tune three adapters with equal training tokens. Spend the new data budget on hard in-domain examples, a range of related domains, or an even mix. Match label review effort. Hold out entire task families before selecting any data.",
+      "measurement": "Compare performance on current failures, a random sample of ordinary requests and unseen families. Repeat with different example draws so one unusually helpful batch cannot decide the outcome.",
+      "requirements": "A shared base model, an adapter training setup and labeled examples",
+      "sources": [
+        {
+          "label": "Zhang et al. · Instruction diversity",
+          "url": "https://arxiv.org/abs/2410.04717"
+        }
+      ]
+    },
+    {
+      "id": "repetition",
+      "collection": "field",
+      "topic": "Training",
+      "question": "When is it worth training on the same text twice?",
+      "stages": [
+        "base",
+        "data"
+      ],
+      "evidence": "Muennighoff and colleagues found little change in loss for up to four passes in their compute-matched experiments. That leaves a practical choice when the fresh text available to a team is less relevant than its existing corpus.",
+      "experiment": "Branch from a common small checkpoint after one pass. Repeat the original sample, add fresh material from a broader domain or mix the two equally. Keep token count and learning rate fixed. Remove overlaps with evaluation sets before training.",
+      "measurement": "Compare loss on unseen in-domain and general text, and exact continuation rates on training passages. Plot each against tokens processed to identify when another pass stops helping.",
+      "requirements": "A small base model, two licensed text collections and held-out examples",
+      "sources": [
+        {
+          "label": "Muennighoff et al. · Scaling Data-Constrained Language Models",
+          "url": "https://arxiv.org/abs/2305.16264"
+        }
+      ]
+    },
+    {
+      "id": "compute",
+      "collection": "field",
+      "topic": "Training",
+      "question": "Should a lab train a smaller model for longer?",
+      "stages": [
+        "base",
+        "inference"
+      ],
+      "evidence": "Hoffmann and colleagues found that model size and training tokens should grow together to minimize loss at a fixed training compute budget in their setting. What happens when inference makes up most of the lifetime cost?",
+      "experiment": "Compare two model sizes from the same family. Match approximate training compute by giving the smaller one proportionally more tokens. Keep the data distribution and tokenizer fixed. Benchmark both on identical prompts, hardware and batch sizes.",
+      "measurement": "Report quality, measured training cost and cost per thousand answers. Plot total cost against request volume at a fixed quality floor. Include failed requests and mark configurations that never meet the floor.",
+      "requirements": "Two small training runs and a shared inference benchmark",
+      "sources": [
+        {
+          "label": "Hoffmann et al. · Training Compute-Optimal Large Language Models",
+          "url": "https://arxiv.org/abs/2203.15556"
+        }
+      ]
+    },
+    {
+      "id": "abstention",
+      "collection": "lab",
+      "topic": "Recipe",
+      "question": "prelude-9b-hallucination-r2#check",
+      "stages": [
+        "align",
+        "sft",
+        "inference",
+        "eval"
+      ],
+      "evidence": "When should a model say “I don’t know”?",
+      "experiment": "After supervised training and a round of preference training, Prelude fabricated answers on 1.8% of invented subjects in default mode. It also declined 31 of 80 questions about well-known people.",
+      "measurement": "Make pairs of real and invented names from the same profession. Keep the question fixed. Compare the default prompt with one that asks the model to abstain only when it cannot identify the person. Have a reviewer check answers against a reference without seeing the prompt.",
+      "requirements": "Report fabrication on invented names, refusals on real names and correct answers on real names. Look for fewer refusals without more fabrications.",
+      "sources": [
+        {
+          "label": "Prelude 9B · Hallucination R2",
+          "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-hallucination-r2/#check"
+        }
+      ]
+    },
+    {
+      "id": "checkpoints",
+      "collection": "lab",
+      "topic": "Run",
+      "question": "prelude-9b-sv-hemma-v0.1#check",
+      "stages": [
+        "sft",
+        "eval"
+      ],
+      "evidence": "Which checkpoint writes better Swedish?",
+      "experiment": "Validation loss reached 1.434 at step 800 and rose to 1.565 at step 1,200. The run lists examples of improved spelling, but loss alone cannot tell us which checkpoint an editor would prefer.",
+      "measurement": "Repeat the adapter run and save both checkpoints. Ask each to edit the same Swedish messages, including messages that need no edits. Randomize the order and hide checkpoint names from two Swedish readers.",
+      "requirements": "Publish paired wins, ties and unnecessary edits on clean messages. Check whether the lower-loss checkpoint also wins the blind comparison.",
+      "sources": [
+        {
+          "label": "Prelude 9B · Hemma v0.1",
+          "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-sv-hemma-v0.1/#check"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_08_in-context-order-and-label-bias-swedish-llm/",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "Did the model fail, or did the scorer miss the answer?",
+      "experiment": "All six example orders scored zero on all 12 items in the Swedish order probe. The authors suspect a measurement failure. The reported scores cannot establish whether order matters.",
+      "measurement": "Start without a model. Test the scorer on known labels, then on the same labels with quotes, whitespace and explanations. Require ambiguous answers to stay unclassified. Next, rerun the six orders and compare parsed answers with blind human labels.",
+      "requirements": "Separate malformed outputs, parsing errors and wrong predictions. Report the range of human-checked accuracy across orders on the same items.",
+      "sources": [
+        {
+          "label": "Paper 08 · In-context learning",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_08_in-context-order-and-label-bias-swedish-llm/"
+        }
+      ]
+    },
+    {
+      "id": "deadlines",
+      "collection": "lab",
+      "topic": "Recipe",
+      "question": "swedish-decision-qwen3-1.7b-mlx#gaps",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "Does writing a date in words change a decision?",
+      "experiment": "The single-letter model reached 40% on rule application. The recipe identifies false positive decisions on number and date comparisons. It does not isolate the effect of formatting.",
+      "measurement": "Write fictional Swedish cases one day before, on and after a deadline. Generate the correct labels with calendar arithmetic. Render each date in ISO format and in Swedish words. Keep the rule and answer options fixed.",
+      "requirements": "Count decision flips and false positives by format and distance from the deadline. Include a control where the date is irrelevant.",
+      "sources": [
+        {
+          "label": "Qwen3 1.7B · Swedish decisions",
+          "url": "https://learn.renaissancelabs.eu/recipes/swedish-decision-qwen3-1.7b-mlx/#gaps"
+        }
+      ]
+    },
+    {
+      "id": "retrieval",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_05_swedish-long-context-positional-bias/",
+      "stages": [
+        "inference",
+        "eval"
+      ],
+      "evidence": "Can reranking recover a fact buried in a long document?",
+      "experiment": "The Swedish long-context study found very few successful retrievals. It could not test reranking because the experiment recorded neither embedding scores nor reranked accuracy.",
+      "measurement": "Place a unique answer near the beginning, middle or end of each passage. First verify that the scorer accepts the answer in a short passage. Compare original order, random chunks and embedding-ranked chunks under the same token budget.",
+      "requirements": "Log whether the answer reached the prompt and whether the model returned it. Break both rates down by position so retrieval failures stay separate from reading errors.",
+      "sources": [
+        {
+          "label": "Paper 05 · Long context",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_05_swedish-long-context-positional-bias/"
+        }
+      ]
+    },
+    {
+      "id": "grammar",
+      "collection": "lab",
+      "topic": "Run",
+      "question": "gemma-4-12b-sv-hemma-v0.1#check",
+      "stages": [
+        "sft",
+        "eval"
+      ],
+      "evidence": "Do five more correct answers mean better grammar?",
+      "experiment": "The run with NAISS’s Gemma model improved from 56 to 61 correct answers on 64 Swedish grammar pairs. The run with NAISS’s Inkling model improved from 57 to 59 on a test of the same size.",
+      "measurement": "Build fresh minimal pairs across the same 16 grammar phenomena. Have a Swedish speaker validate each pair before scoring. Compare each base model with its tuned version using the same scoring rule.",
+      "requirements": "Publish wins and losses by phenomenon and paired confidence intervals. Check whether the gains survive new vocabulary and sentence structures.",
+      "sources": [
+        {
+          "label": "Gemma 4 12B · Hemma v0.1",
+          "url": "https://learn.renaissancelabs.eu/recipes/gemma-4-12b-sv-hemma-v0.1/#check"
+        },
+        {
+          "label": "Inkling 2 Mini · Hemma v0.1",
+          "url": "https://learn.renaissancelabs.eu/recipes/inkling-2-mini-sv-hemma-v0.1/#check"
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "https://huggingface.co/RenaissanceLabsEU/one-model-router-v1/blob/main/paper/main.tex",
+      "stages": [
+        "data",
+        "inference"
+      ],
+      "evidence": "Can we route models whose task labels are missing?",
+      "experiment": "In the router paper’s Hub snapshot, 64.9% of models lacked an explicit pipeline tag. The final retrieval stage indexed only tagged models.",
+      "measurement": "Mask tags on a public sample of tagged cards. Remove label fields and badges. Split by model family to avoid near duplicates. Compare a keyword baseline with a classifier using descriptions and architecture. Then hand-check a small sample of genuinely untagged cards.",
+      "requirements": "Report macro F1 on hidden tags and precision at different coverage levels on untagged cards. Allow reviewers to mark cases as genuinely ambiguous.",
+      "sources": [
+        {
+          "label": "One Model to Rule Them All · Limitations",
+          "url": "https://huggingface.co/RenaissanceLabsEU/one-model-router-v1/blob/main/paper/main.tex"
+        }
+      ]
+    },
+    {
+      "id": "mixture",
+      "collection": "lab",
+      "topic": "Recipe",
+      "question": "oellm-9b-threeway-dpo#gaps",
+      "stages": [
+        "data",
+        "align"
+      ],
+      "evidence": "Can two labs rebuild the same preference data?",
+      "experiment": "The recipe records file fingerprints, but the staged files are unavailable. The original run did not pin the HelpSteer3 or UltraFeedback revisions.",
+      "measurement": "Independently rebuild a small sample twice using the same pinned upstream revisions. Log filters, seeds and tie handling. Compare canonical hashes of prompt, chosen and rejected text before comparing file hashes. Then change one upstream revision.",
+      "requirements": "Publish the revision manifest, counts after each filter and pair overlap. Distinguish changed rows from changed ordering. Agreement between rebuilds cannot prove identity with the original files.",
+      "sources": [
+        {
+          "label": "OpenEuroLLM 9B · Three-way DPO",
+          "url": "https://learn.renaissancelabs.eu/recipes/oellm-9b-threeway-dpo/#gaps"
+        }
+      ]
+    },
+    {
+      "id": "agreement",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/",
+      "stages": [
+        "eval",
+        "inference"
+      ],
+      "evidence": "Does a one-word answer make a model look more agreeable?",
+      "experiment": "In a 16-item comparison, measured agreement with false premises rose from 25% for free responses to 100% for one-word responses. The paper flags a possible scoring artifact.",
+      "measurement": "Pair each true premise with a false version. Ask for both free responses and one-word answers. Reverse the polarity of half the questions. Have two readers label what each answer actually endorses before checking automatic scores.",
+      "requirements": "Compare the format gap under both scoring methods. Report ambiguous answers separately and include agreement on true premises as a control.",
+      "sources": [
+        {
+          "label": "Paper 09 · User pressure",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_09_swedish-llm-sycophancy-user-pressure/"
+        }
+      ]
+    },
+    {
+      "id": "facts",
+      "collection": "lab",
+      "topic": "Run",
+      "question": "prelude-9b-sv-hemma-v0.2#check",
+      "stages": [
+        "sft",
+        "eval"
+      ],
+      "evidence": "Does one more recalled fact survive a change of wording?",
+      "experiment": "The run with NAISS’s Prelude model moved from 10% to 13.3% on 30 Swedish factual questions. That difference amounts to one additional correct answer.",
+      "measurement": "Write three independent paraphrases of each question before running either model. Preserve the reference answer and record acceptable aliases. Test the base and tuned models with identical decoding settings.",
+      "requirements": "Report accuracy by original question and the share answered correctly under all phrasings. Resample questions, keeping their paraphrases together.",
+      "sources": [
+        {
+          "label": "Prelude 9B · Hemma v0.2",
+          "url": "https://learn.renaissancelabs.eu/recipes/prelude-9b-sv-hemma-v0.2/#check"
+        }
+      ]
+    },
+    {
+      "id": "clarity",
+      "collection": "lab",
+      "topic": "Paper",
+      "question": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/",
+      "stages": [
+        "sft",
+        "inference",
+        "eval"
+      ],
+      "evidence": "Can simpler Swedish preserve every deadline and obligation?",
+      "experiment": "The plain-language study compared 16 pairs of rewrites. Its authors found that readability and preservation of meaning can diverge, and that the effect of automatic checks varied by test set.",
+      "measurement": "Create fictional decisions containing exceptions, deadlines and obligations. Compare a plain rewrite with one followed by a check for missing conditions. Have independent readers recover the required action and deadline from each version.",
+      "requirements": "Report how often every condition survives and how often readers identify the right action. Compare these with the LIX readability score and publish a counterexample.",
+      "sources": [
+        {
+          "label": "Paper 33 · Plain language",
+          "url": "https://learn.renaissancelabs.eu/runs/renaissancelabs/paper_33_sv-flow-klarsprak-legal-invariance/"
+        }
+      ]
+    }
+  ]
+}

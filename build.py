@@ -1,7 +1,8 @@
 """Run python3 build.py after editing the question catalogue."""
 from pathlib import Path
 from html import escape
-import csv
+import csv, json, re
+from pipeline import stages, paths
 root = Path(__file__).parent
 rows = list(csv.reader((root/'lab.tsv').read_text().splitlines(), delimiter='\t'))
 field = list(csv.reader((root/'field.tsv').read_text().splitlines(), delimiter='\t'))
@@ -18,22 +19,21 @@ out = '''<!doctype html>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
 <main><section class="intro"><div><div class="preview">Preview</div><h1>Open Research</h1>
-<p>Which language should a model reason in? When does it help to think longer? Explore the evidence behind each question and try an experiment of your own.</p></div>
-<svg aria-hidden="true" viewBox="-200 -145 400 290" fill="none" stroke="#996821" stroke-width=".75">
-<path d="M-193 0H193M0 -144V144M-120 -120L120 120M-120 120L120 -120" opacity=".45" stroke-dasharray="3 4"/>
-<circle r="124" opacity=".45"/><circle r="134" stroke-dasharray="1 6" stroke-width="4" opacity=".56"/>
-'''
-for i in range(24):
-    out+=f'<ellipse rx="115" ry="48" transform="rotate({7.5*i})" opacity=".62"/>'
-out+='''<circle r="35" opacity=".45"/><circle r="5" fill="#996821"/>
-<g fill="#996821"><circle cx="124" r="3"/><circle cx="-124" r="3"/><circle cy="-124" r="3"/><circle cy="124" r="3"/></g></svg></section>
+<p>Explore how choices in pre-training and post-training shape what a model learns and how it responds.</p></div></section>
+<section class="atlas" hidden aria-label="Research map">
+<div class="maphead"><h2>Research across the model lifecycle</h2><button id="reset">All questions</button></div>
+<p class="legend">Choose a stage or an arc to see its questions. Numbers count questions at each stage. Thicker arcs indicate more shared questions.</p>
+<div class="plot"><svg aria-hidden="true"></svg></div>
+<div class="insight" aria-live="polite"></div>
+</section>
 <section id="catalog" aria-label="Research questions">
 <div class="tools" hidden><div class="filters" role="group" aria-label="Filter by source">'''
-for value,name,count in [('field','Across the field',len(field)),('lab','From the lab',len(rows))]:
-    out+=f'<button data-type="{value}" aria-pressed="{str(value=="field").lower()}">{name} <small>{count}</small></button>'
+for value,name,count in [('all','All',len(field)+len(rows)),('field','Across the field',len(field)),('lab','From the lab',len(rows))]:
+    out+=f'<button data-type="{value}" aria-pressed="{str(value=="all").lower()}">{name} <small>{count}</small></button>'
 out+='''</div><div class="controls"><select aria-label="Filter by topic"></select><label><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg><input type="search" aria-label="Search current collection" placeholder="Search questions"></label></div></div>
 <p role="status"></p><button id="clear" hidden>Clear filters</button>'''
 ids=set()
+records=[]
 for pos,row in enumerate(field+rows):
     lead=''
     if pos<len(field):
@@ -59,10 +59,14 @@ for pos,row in enumerate(field+rows):
             sources+=f'<a href="{learn}recipes/inkling-2-mini-sv-hemma-v0.1/#check">Inkling 2 Mini · Hemma v0.1 ↗</a>'
     assert slug not in ids
     ids.add(slug)
+    route=paths[slug].split()
+    assert len(set(route))==len(route) and set(route)<=stages.keys()
+    records.append(dict(id=slug,collection=collection,topic=kind,question=row[2] if collection=='field' else row[3],stages=route, evidence=row[4],experiment=row[5],measurement=row[6],requirements=row[7],sources=[dict(label=a,url=b) for b,a in re.findall(r'<a href="([^"]+)">([^<]+) ↗</a>',sources)]))
+    trail=' · '.join(escape(stages[k][0]) for k in route)
     out+=f'''
-<details id="{slug}" data-kind="{kind}" data-collection="{collection}">
-<summary><span class="num">{n:02}</span><span class="text"><span class="meta">{meta}</span><span class="title">{title}</span>{lead}</span><span class="plus" aria-hidden="true"></span></summary>
-<div class="brief"><h2>What the research shows</h2><p>{evidence}</p>
+<details data-path="{paths[slug]}" id="{slug}" data-kind="{kind}" data-collection="{collection}">
+<summary><span class="num">{pos+1:02}</span><span class="text"><span class="meta">{meta} · {escape(stages[route[0]][0]) if kind != stages[route[0]][0] else 'Across the field'}</span><span class="title">{title}</span>{lead}</span><span class="plus" aria-hidden="true"></span></summary>
+<div class="brief"><p class="trail">{trail}</p><h2>What the research shows</h2><p>{evidence}</p>
 <div class="sources">{sources}</div>
 <h2>A proposed experiment</h2><p>{test}</p>
 <h2>How to evaluate the result</h2><p>{measure}</p>
@@ -73,4 +77,7 @@ out+='''</section>
 <a class="cta" href="https://discord.gg/6JUezWZbAm">Join the Discord</a></section></main>
 <footer><a href="https://renaissancelabs.eu/">Renaissance Labs</a><a href="https://labs.renaissancelabs.eu/">Labs Atlas ↗</a></footer>
 </body></html>'''
+assert set(paths)==ids
+out=out.replace('<script defer', '<script id="stages" type="application/json">'+json.dumps(stages)+'</script><script defer')
 (root/'index.html').write_text(out)
+(root/'questions.json').write_text(json.dumps(dict(stages=stages,questions=records),indent=2,ensure_ascii=False)+'\n')

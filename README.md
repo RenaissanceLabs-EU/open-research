@@ -5,3 +5,9 @@ A Renaissance Labs preview of research questions about AI models. Each entry con
 Edit `field.tsv` for questions from the wider field or `lab.tsv` for questions drawn from lab work. Run `python3 build.py` and commit the regenerated `index.html`. Use `python3 -m http.server 8792 --bind 127.0.0.1` for local review.
 
 The preview uses GitHub Pages from the root of main. It has no custom domain.
+
+## Research map
+
+The map uses the editorial assignments in `pipeline.py`. List the principal stage first and add another only when the question directly concerns that stage. Every question contributes once per stage and once per unordered pair of its stages. These counts describe the collection, not the prevalence of a topic in the literature. Stages overlap and evaluation can happen throughout training.
+
+The build emits `questions.json` alongside the page. Commit both outputs. Stable IDs support direct links like `#thinking-language` and stage intersections like `?stage=data,base`. Assets and links are relative so the same build can run at a project path or the root of a future research domain.
