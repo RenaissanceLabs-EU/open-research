@@ -21,9 +21,14 @@ out = '''<!doctype html>
 <main><section class="intro"><div><div class="preview">Preview</div><h1>Open Research</h1>
 <p>Explore how choices in pre-training and post-training shape what a model learns and how it responds.</p></div></section>
 <section class="atlas" hidden aria-label="Research map">
-<div class="maphead"><h2>Research across the model lifecycle</h2><button id="reset">All questions</button></div>
-<p class="legend">Choose a stage or an arc to see its questions. Numbers count questions at each stage. Thicker arcs indicate more shared questions.</p>
-<div class="plot"><svg aria-hidden="true"></svg></div>
+<div class="maphead"><h2>Research map</h2><button id="reset">All questions</button></div>
+<div class="spread">
+<div class="plot"><svg></svg><output hidden></output></div>
+<div class="panel">
+<p class="legend">Explore clockwise from Data. Select a dot for one question, a stage for its full set, or a ribbon for questions shared by two stages.</p>
+<div class="pager"><small></small><button class="prev" aria-label="Previous question">←</button><button class="next" aria-label="Next question">→</button></div>
+<div aria-live="polite"><h3></h3><p class="desc"></p><div class="route"></div><a href="#catalog">Read the experiment ↓</a></div>
+</div></div>
 <div class="insight" aria-live="polite"></div>
 </section>
 <section id="catalog" aria-label="Research questions">
