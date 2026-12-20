@@ -18,7 +18,7 @@ out = '''<!doctype html>
 <header><nav><a class="brand" href="https://renaissancelabs.eu/"><img src="assets/mark.png" width="32" height="32" alt="">Renaissance Labs</a>
 <a href="https://learn.renaissancelabs.eu/recipes/">Recipes</a><a href="https://learn.renaissancelabs.eu/runs/">Runs</a><a href="https://learn.renaissancelabs.eu/runs/renaissancelabs/">Papers</a><a href="#share">Share a result</a></nav></header>
 <main><section class="intro"><div><div class="preview">Preview</div><h1>Open Research</h1>
-<p>How does the language a model reasons in affect its answers? Explore this and other research questions through published findings and experiments you can run.</p></div>
+<p>Which language should a model reason in? When does it help to think longer? Explore the evidence behind each question and try an experiment of your own.</p></div>
 <svg aria-hidden="true" viewBox="-200 -145 400 290" fill="none" stroke="#996821" stroke-width=".75">
 <path d="M-193 0H193M0 -144V144M-120 -120L120 120M-120 120L120 -120" opacity=".45" stroke-dasharray="3 4"/>
 <circle r="124" opacity=".45"/><circle r="134" stroke-dasharray="1 6" stroke-width="4" opacity=".56"/>
