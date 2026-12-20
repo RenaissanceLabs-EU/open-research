@@ -218,7 +218,7 @@ h1{font-size:11.5vw}
 .plot .trace{fill-opacity:1;stroke-width:3;stroke-opacity:1}
 .plot .sector{font:600 17px var(--sans)}
 .plot .total{fill:var(--ink-soft);font:15px var(--sans)}
-.star:hover circle:last-of-type,.star.current circle:last-of-type{fill:currentColor;r:8px}
+.star.current circle:last-of-type{fill:currentColor}
 .panel{padding-right:14px}
 .legend,.desc{font-size:16px;line-height:1.55;color:var(--ink-soft)}
 .legend{padding-bottom:22px;border-bottom:1px solid var(--rule);margin-bottom:20px}
@@ -253,8 +253,8 @@ h1{font-size:11.5vw}
 .listTitle{font-size:36px}
 .note{font-size:16px;color:var(--ink-soft);max-width:65ch;margin:6px 0 20px}
 .plot .blade{fill-opacity:.13;stroke:currentColor;stroke-width:1}
-.plot .sector:is(.lit,.active,[aria-pressed=true]) .blade{fill-opacity:1;stroke-width:1}
-.plot .sector:is(.lit,.active,[aria-pressed=true]) .icon{stroke:var(--paper)}
+.plot .sector.lit .blade{fill-opacity:.22}
+
 .plot .blade,.plot .icon{transition:fill-opacity .25s,stroke .25s}
 .plot .sector{font-size:16px}
 .plot .total{font-size:13px;font-variant-numeric:tabular-nums}
@@ -264,11 +264,63 @@ h1{font-size:11.5vw}
 .network .sector.lit .rim{stroke-width:14}
 .plot .sector text:first-of-type{font-size:16px}
 .network .sector text{cursor:pointer}
-.plot .star.current circle:last-of-type{r:5px}
+
 @media(max-width:850px){.maphead{flex-wrap:wrap;align-items:center;gap:8px}.modes{order:3;flex-basis:100%;margin:0}.plot .sector{font-size:19px}.legend{text-align:center}.plot .total{font-size:15px}}
 @media(max-width:850px){
 .plot .sector text:first-of-type{font-size:18px}
 .plot .total{font-size:15px}
 .stepper{gap:4px}
 #step{font-size:21px}
+}
+
+/* Training dial */
+.plot{isolation:isolate;background:radial-gradient(closest-side,#e5ce9540,transparent 92%)}
+.plot svg{display:block;margin:12px auto}
+.plot .needle{transform-origin:320px 287px;transition:transform 580ms cubic-bezier(.22,.74,.18,1)}
+.plot .stage-name{font:500 16px var(--sans);fill:#423a31;letter-spacing:-.3px}
+.plot .total{font:500 11px var(--sans);letter-spacing:1.55px;fill:#86622e;font-variant-numeric:tabular-nums}
+.plot .sector.active .stage-name{font-weight:650;fill:#132a3c}
+.plot .tile{transition:transform .35s cubic-bezier(.2,.8,.25,1)}
+.plot .sector.active .tile{transform:translate(var(--dx),var(--dy))}
+.plot .tile .blade{fill-opacity:.12;stroke-opacity:.55;stroke-width:.9;stroke-linejoin:round}
+.plot .enamel{opacity:0;transition:opacity .28s;stroke:#ad8547;stroke-width:1.2;stroke-linejoin:round}
+.plot .sector:is(.active,[aria-pressed=true]) .enamel{opacity:1}
+.plot .sector.active .icon,.plot .sector[aria-pressed=true] .icon{stroke:#fff4d9}
+.star .halo{opacity:0}
+.star.current .halo{opacity:.68}
+.plot .star.current circle:last-of-type{r:3.4px}
+.plot .star:hover circle:last-of-type,.plot .star:focus-visible circle:last-of-type{r:4px;fill:currentColor}
+.plot .star:focus-visible,.plot .sector:focus-visible{outline:none}
+.plot .sector:focus-visible .stage-name{text-decoration:underline}
+.network .tile{display:none}
+.network .rim{transition:stroke-width .2s}
+.modes button,#forward,#back,.pager button{transition:color .2s,background .2s,border-color .2s}
+#forward,#back{border-radius:50%;width:40px;height:40px;border:1px solid #d5c6ae}
+#forward:hover,#back:hover{background:#1b3043;color:var(--paper)}
+@keyframes settle{from{opacity:0;translate:0 3px}to{opacity:1;translate:0 0}}
+@keyframes mark{from{r:4px;opacity:.95}to{r:12px;opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .plot .tile{animation:settle .42s var(--wait) backwards}
+ .star.current .halo{animation:mark 1.1s ease-out}
+ .network .bands{animation:settle .3s ease-out}
+}
+@media(max-width:850px){
+ .plot .stage-name{font-size:19px}
+ .plot .total{font-size:14px}
+ .plot svg{margin:18px auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .atlas *{transition:none!important;animation:none!important}
+}
+
+@media(min-width:851px){
+ .spread{align-items:start}
+ .panel{padding-top:22px}
+}
+.plot .sector:focus-visible .stage-name{fill:var(--ink)}
+.plot .sector{touch-action:manipulation}
+.plot .star{touch-action:manipulation}
+@media(max-width:540px){
+ .plot{width:108%;margin-left:-4%}
+ .plot .total{font-size:15px}
 }

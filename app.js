@@ -59,7 +59,14 @@ const paths = new Map(questions.map(q => [q, q.dataset.path.split(' ')]))
 const mobile = matchMedia('(max-width:850px)')
 let selection = []
 const matching = route => questions.filter(q => route.every(k => paths.get(q).includes(k)))
-const palette = ['#a44f22','#986114','#82502a','#296398','#385395','#594695','#88396c','#a33b46','#236471','#195858']
+const palette = ['#955324','#995c27','#8c5830','#355e84','#365781','#6c4976','#79496b','#884762','#28626d','#235868']
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+function enter(node, distance=5){
+  if(reduced.matches) return
+  node.getAnimations().forEach(a=>a.cancel())
+  node.animate([{opacity:.55,transform:'translateY('+distance+'px)'},{opacity:1,transform:'none'}],
+    {duration:280,easing:'cubic-bezier(.2,.7,.25,1)'})
+}
 const NS = svg.namespaceURI
 const draw = (parent,name,attrs) => {
   const el=document.createElementNS(NS,name)
@@ -74,7 +81,7 @@ const point = (a,r) => [320+r*Math.cos(a),287+r*Math.sin(a)]
 const polar = (i,r) => point(angle(i),r).join(',')
 const color = k => palette[keys.indexOf(k)]
 const titleOf = q=>q.querySelector('.title').textContent
-svg.setAttribute('viewBox','0 0 640 574')
+svg.setAttribute('viewBox','-5 -9 650 592')
 svg.removeAttribute('aria-hidden')
 svg.setAttribute('role','group')
 svg.setAttribute('aria-label','Research connections by model development stage')
@@ -84,7 +91,7 @@ function activate(node,label,run){
   node.setAttribute('aria-label',label)
   const hint=plot.querySelector('output')
   node.onpointermove=e=>{
-    if(e.pointerType==='touch')return
+    if(e.pointerType==='touch'||node.classList.contains('sector'))return
     const box=plot.getBoundingClientRect()
     hint.textContent=label
     hint.hidden=false
@@ -100,8 +107,11 @@ function activate(node,label,run){
 }
 const defs=draw(svg,'defs',{})
 const grid=draw(svg,'g',{'pointer-events':'none',stroke:'#9d7f4b',fill:'none'})
-for(const r of [66,125,179,211,228])draw(grid,'circle',{cx:320,cy:287,r,opacity:.32,'stroke-dasharray':r===228?'1 4':'none','stroke-width':.8})
-for(let i=0;i<200;i++)draw(grid,'path',{d:'M'+polar(i/20,212)+'L'+polar(i/20,i%5?216:223),opacity:.58})
+for(const r of [193,214,224])draw(grid,'circle',{cx:320,cy:287,r,opacity:.43,'stroke-width':.75})
+for(let i=0;i<200;i++){
+  const t=i/20
+  draw(grid,'path',{d:'M'+polar(t,214)+'L'+polar(t,i%5?218:224),opacity:i%5?.4:.85})
+}
 const bands=draw(svg,'g',{class:'bands'})
 const arcs=[]
 // Allocate a separate port on each stage for every shared group of questions.
@@ -153,33 +163,67 @@ const icons=[
 ]
 const process=draw(svg,'g',{class:'process'})
 const hub=draw(process,'g',{'pointer-events':'none'})
-for(const r of [80,87,111])draw(hub,'circle',{cx:320,cy:287,r,fill:'none',stroke:'#c2a16b','stroke-dasharray':r===87?'1 4':'none',opacity:.68})
-function hubLabel(y,size,face){
-  return draw(hub,'text',{x:320,y,'text-anchor':'middle',fill:'#43321e','font-size':size,'font-family':'var(--'+face+')'})
+const dial=draw(defs,'radialGradient',{id:'dial'})
+for(const [offset,c] of [[0,'#fffef9'],[.82,'#fcf8ed'],[1,'#eee2ca']]){
+  draw(dial,'stop',{offset,'stop-color':c})
 }
-const hubPhase=hubLabel(256,13,'sans'), hubName=hubLabel(296,23,'serif'),hubCount=hubLabel(324,14,'sans')
+const ink=draw(defs,'linearGradient',{id:'ink',x1:0,x2:1,y1:0,y2:1})
+draw(ink,'stop',{offset:0,'stop-color':'#30495e'})
+draw(ink,'stop',{offset:1,'stop-color':'#122334'})
+draw(hub,'circle',{cx:320,cy:287,r:99,fill:'url(#dial)',stroke:'#cdb88e'})
+for(let i=0;i<100;i++){
+  draw(hub,'path',{d:'M'+polar(i/10,102)+'L'+polar(i/10,i%5?106:111),stroke:'#a18045',opacity:i%5?.48:.95})
+}
+const needle=draw(hub,'g',{class:'needle'})
+draw(needle,'path',{d:'M'+polar(-.39,110)+'A110 110 0 0 1 '+polar(.39,110),fill:'none',stroke:'#aa7330','stroke-width':2})
+draw(needle,'path',{d:'M320 171l5 8-5 8-5-8Z',fill:'#986025',stroke:'#fff8e6'})
+draw(needle,'path',{d:'M'+polar(-.41,224)+'A224 224 0 0 1 '+polar(.41,224),fill:'none',stroke:'#9d722c','stroke-width':1.9,'stroke-linecap':'round'})
+draw(needle,'circle',{cx:320,cy:63,r:3.5,fill:'#a57832',stroke:'#fff8e6','stroke-width':1.5})
+let bearing=0
+const center=draw(hub,'g',{})
+for(let n=0;n<6;n++) draw(center,'ellipse',{cx:320,cy:233,rx:14,ry:6,transform:'rotate('+n*30+' 320 233)',stroke:'#ae803b',fill:'none','stroke-width':.8})
+function hubLabel(y,size,face){
+  return draw(center,'text',{x:320,y,'text-anchor':'middle',fill:'#3c3327','font-size':size,'font-family':'var(--'+face+')'})
+}
+const hubPhase=hubLabel(269,11,'sans'),hubName=hubLabel(303,26,'serif'),hubCount=hubLabel(335,14,'sans')
+hubPhase.setAttribute('letter-spacing','1.65')
+hubPhase.setAttribute('fill','#855d2a')
+draw(center,'path',{d:'M303 351h34',stroke:'#bf9b61'})
 const dots=keys.map((k,i)=>{
   const group=draw(process,'g',{class:'sector',color:color(k)})
   const total=matching([k]).length
   activate(group,stages[k][0]+', '+total+' questions',()=>select(selection.length===1&&selection[0]===k?[]:[k]))
   draw(group,'path',{d:'M'+polar(i-.45,184)+' A184 184 0 0 1 '+polar(i+.45,184),stroke:'currentColor','stroke-width':9,fill:'none',class:'rim'})
-  const d='M'+polar(i-.49,118)+' A118 118 0 0 1 '+polar(i+.37,118)+' L'+polar(i+.483,151)+' L'+polar(i+.37,184)+' A184 184 0 0 0 '+polar(i-.49,184)+' L'+polar(i-.377,151)+'Z'
-  draw(group,'path',{d,fill:'currentColor',class:'blade'})
-  const [ix,iy]=point(angle(i),151)
-  draw(group,'path',{d:icons[i],transform:'translate('+ix+','+iy+')',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round',class:'icon'})
-  const [x,y]=point(angle(i),[2,3,7,8].includes(i)?277:252)
-  const label=draw(group,'text',{x:i===2?x-2:x,y:y-3,'text-anchor':'middle',fill:'currentColor'})
-  label.textContent=i===2?'Architecture':names[i]
-  draw(group,'text',{x,y:y+17,'text-anchor':'middle',class:'total'}).textContent='Stage '+String(i+1).padStart(2,'0')
-  group.onmouseenter=group.onfocus=()=>highlight([k])
-  group.onmouseleave=group.onblur=()=>highlight(selection)
+  const d='M'+polar(i-.485,118)+' A118 118 0 0 1 '+polar(i+.348,118)+' L'+polar(i+.474,152)+' L'+polar(i+.348,187)+' A187 187 0 0 0 '+polar(i-.485,187)+' L'+polar(i-.36,152)+'Z'
+  const tile=draw(group,'g',{class:'tile'})
+  tile.style.setProperty('--wait',i*32+'ms')
+  tile.style.setProperty('--dx',Math.cos(angle(i))*4+'px')
+  tile.style.setProperty('--dy',Math.sin(angle(i))*4+'px')
+  draw(tile,'path',{d,fill:'currentColor',class:'blade'})
+  draw(tile,'path',{d,fill:'url(#ink)',class:'enamel'})
+  const [ix,iy]=point(angle(i),152)
+  draw(tile,'path',{d:icons[i],transform:'translate('+ix+','+iy+') scale(1.05)',fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round',class:'icon'})
+  const [x,y]=point(angle(i),[2,3,7,8].includes(i)?277:253)
+  const label=draw(group,'text',{x,y:y+11,'text-anchor':'middle',class:'stage-name'})
+  label.textContent=['Data','Tokens','Architecture','Pre-training','Mid-training','Fine-tuning','Preferences','RL','Inference','Evaluation'][i]
+  draw(group,'text',{x,y:y-10,'text-anchor':'middle',class:'total'}).textContent=String(i+1).padStart(2,'0')
+  const onActivate=group.onkeydown
+  group.onkeydown=e=>{
+    if(['ArrowRight','ArrowDown','ArrowUp','ArrowLeft'].includes(e.key)){
+      e.preventDefault()
+      dots[(i+keys.length+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1))%keys.length].focus()
+    }else onActivate(e)
+  }
+  group.onpointerenter=e=>{if(e.pointerType==='mouse')highlight([k])}
+  group.onfocus=()=>highlight([k])
+  group.onpointerleave=group.onblur=()=>highlight(selection)
   return group
 })
 const modeButtons=[document.querySelector('#loop'),document.querySelector('#network')]
 function setMode(network){
   atlas.classList.toggle('network',network)
   modeButtons.forEach((b,i)=>b.setAttribute('aria-pressed',Boolean(i)===network))
-  atlas.querySelector('.legend').textContent=network?'Select a ribbon to see questions shared by two stages. The dots mark individual questions at their primary stage.':'Follow the arrows clockwise. Select a stage or a dot to explore it. This is one common sequence. Stages can overlap or repeat.'
+  atlas.querySelector('.legend').textContent=network?'Select a ribbon to see questions shared by two stages. The dots mark individual questions at their primary stage.':'Start at Data and follow the loop clockwise. Select a stage to filter the collection or a dot to read a question.'
 }
 modeButtons[0].onclick=()=>setMode(false)
 modeButtons[1].onclick=()=>setMode(true)
@@ -191,7 +235,8 @@ const stars=questions.map(q=>{
   const [cx,cy]=point(angle(i),204)
   const group=draw(svg,'g',{class:'star',color:color(k)})
   draw(group,'circle',{cx,cy,r:5,fill:'transparent'})
-  draw(group,'circle',{cx,cy,r:3.3,stroke:'currentColor',fill:'var(--paper)','stroke-width':2})
+  draw(group,'circle',{cx,cy,r:6,class:'halo',stroke:'currentColor',fill:'none'})
+  draw(group,'circle',{cx,cy,r:2.8,stroke:'currentColor',fill:'var(--paper)','stroke-width':1.25})
   activate(group,titleOf(q),()=>{if(selection.length && !matching(selection).includes(q))select([]);show(q);if(mobile.matches)panel.scrollIntoView({block:'nearest'})})
   return group
 })
@@ -199,8 +244,16 @@ let current=keys[0]
 function highlight(route){
   const k=route[0]||current
   const i=keys.indexOf(k)
+  const half=keys.length/2
+  const delta=(i-bearing%keys.length+keys.length+half)%keys.length-half
+  if(delta){
+    bearing+=delta
+    needle.style.transform='rotate('+bearing*360/keys.length+'deg)'
+    enter(center,3)
+  }
   hubPhase.textContent=['PREPARATION','PREPARATION','DESIGN','PRE-TRAIN','REFINE','POST-TRAIN','POST-TRAIN','POST-TRAIN','SERVE','FEEDBACK'][i]
-  hubName.textContent=names[i]
+  hubName.textContent=i===2?'Architecture':names[i]
+  hubName.setAttribute('font-size',hubName.textContent.length>9?22:27)
   hubCount.textContent=matching([k]).length+' questions'
   dots.forEach((dot,n)=>dot.classList.toggle('active',n===i))
   for(const {path,pair} of arcs){
@@ -217,6 +270,8 @@ function show(q){
   const route=paths.get(q)
   current=selection[0]||route[0]
   const index=keys.indexOf(current)
+  if(panel.dataset.question && panel.dataset.question!==q.id)enter(panel.querySelector('[aria-live]'))
+  panel.dataset.question=q.id
   document.querySelector('#step').textContent=String(index+1).padStart(2,'0')+' · '+stages[current][0]
   document.querySelector('.handoff').textContent=handoffs[index]
   stars.forEach((el,i)=>el.style.opacity=group.includes(questions[i])?1:.2)
@@ -278,7 +333,7 @@ function select(route, update=true){
     insight.append(jump)
   }
   switchList('all')
-  if(update && mobile.matches) panel.scrollIntoView({block:'nearest'})
+  if(update && mobile.matches && !panel.contains(document.activeElement)) panel.scrollIntoView({block:'nearest'})
 }
 for(const [id,delta] of [['back',-1],['forward',1]]){
   document.getElementById(id).onclick=()=>select([keys[(keys.indexOf(current)+delta+keys.length)%keys.length]])
